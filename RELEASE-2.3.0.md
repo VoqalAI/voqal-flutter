@@ -1,7 +1,10 @@
 # voqal_flutter 2.3.0 release checklist
 
-Branch `release/2.3.0` (cut from tag `2.2.0`). **Not tagged, not published.** The
-native SDKs ship first; this plugin is tagged last.
+Branch `release/2.3.0` (cut from tag `2.2.0`). Tagged `2.3.0` after the native SDKs
+shipped: it vendors the published `VoqalSDK-2.3.0.zip` (sha256
+`b66d81c0ee23c6395bc7c95afb457ce83034a384f514f1a22795bd6877dc236a`, the VoqalAI/voqal-ios
+2.3.0 checksum) and resolves the published `ai.voqal:voqal-sdk:2.3.0` (aar sha256
+`3a1ec7f95c1e4575fcc425882c09210d4aad96335c867adb874e0436daa502d2`).
 
 2.3.0 is a drop-in over 2.2.0: the Dart API is unchanged (`git diff 2.2.0 -- lib`
 shows only `voqalFlutterVersion`). An app on 2.2.0 changes `ref: "2.2.0"` to
