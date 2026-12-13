@@ -1,5 +1,8 @@
 allprojects {
     repositories {
+        // TEMPORARY (release/2.3.0 pre-publish testing only): resolves the unpublished
+        // ai.voqal:voqal-sdk:2.3.0 from ~/.m2. REMOVE before tagging 2.3.0.
+        mavenLocal()
         google()
         mavenCentral()
         // Voqal native Android SDK distribution (public, no auth). A Flutter

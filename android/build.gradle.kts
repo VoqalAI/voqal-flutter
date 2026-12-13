@@ -80,9 +80,9 @@ project.extensions.configure(org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjec
 }
 
 dependencies {
-    // Native Android SDK 2.2.0 (booking modes, Add-funds card, version headers), published on
-    // voqal-android-maven; paired with the published iOS VoqalSDK 2.2.0 under ios/Frameworks.
-    implementation("ai.voqal:voqal-sdk:2.2.0")
+    // Native Android SDK 2.3.0 (question widget), published on voqal-android-maven;
+    // paired with iOS VoqalSDK 2.3.0 under ios/Frameworks.
+    implementation("ai.voqal:voqal-sdk:2.3.0")
     // The booking bridge suspends cancellably so the SDK's host timeout can end the wait.
     // Same version the SDK already brings at runtime.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")

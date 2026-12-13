@@ -529,6 +529,7 @@ public enum Widget : Swift.Decodable, Swift.Equatable {
   case csat(VoqalSDK.CSAT)
   case products(VoqalSDK.Products)
   case custom(VoqalSDK.Custom)
+  case question(VoqalSDK.VoqalQuestion)
   case unknown(type: Swift.String)
   public init(from decoder: any Swift.Decoder) throws
   public static func == (a: VoqalSDK.Widget, b: VoqalSDK.Widget) -> Swift.Bool
@@ -795,6 +796,34 @@ public struct VoqalExchange : Swift.Identifiable, Swift.Equatable {
   public var answer: VoqalSDK.RenderSpec?
   public static func == (a: VoqalSDK.VoqalExchange, b: VoqalSDK.VoqalExchange) -> Swift.Bool
   public typealias ID = Foundation.UUID
+}
+public struct VoqalQuestionStep : Swift.Codable, Swift.Equatable {
+  public let index: Swift.Int
+  public let count: Swift.Int
+  public static func == (a: VoqalSDK.VoqalQuestionStep, b: VoqalSDK.VoqalQuestionStep) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+  public init(from decoder: any Swift.Decoder) throws
+}
+public struct VoqalQuestionOption : Swift.Codable, Swift.Equatable {
+  public let label: Swift.String
+  public let detail: Swift.String?
+  public let tap: Swift.String
+  public static func == (a: VoqalSDK.VoqalQuestionOption, b: VoqalSDK.VoqalQuestionOption) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+  public init(from decoder: any Swift.Decoder) throws
+}
+public struct VoqalQuestion : Swift.Equatable {
+  public let title: Swift.String
+  public let subtitle: Swift.String?
+  public let step: VoqalSDK.VoqalQuestionStep?
+  public let stepLabel: Swift.String?
+  public let options: [VoqalSDK.VoqalQuestionOption]
+  public let allowOther: Swift.Bool
+  public let otherLabel: Swift.String?
+  public static func == (a: VoqalSDK.VoqalQuestion, b: VoqalSDK.VoqalQuestion) -> Swift.Bool
+}
+extension VoqalSDK.VoqalQuestion : Swift.Decodable {
+  public init(from decoder: any Swift.Decoder) throws
 }
 extension VoqalSDK.RecordingError : Swift.Equatable {}
 extension VoqalSDK.RecordingError : Swift.Hashable {}

@@ -1,3 +1,27 @@
+## 2.3.0
+
+Bundles native **iOS 2.3.0** + **Android 2.3.0**. A drop-in over 2.2.0: change
+`ref: "2.2.0"` to `ref: "2.3.0"` and rebuild. No Dart API, config or callback
+changes, and no integration changes.
+
+* **Question widget.** The assistant can ask one clarifying question (for
+  example "Did you mean New Cairo?") as a card of 2 to 6 tappable answers, instead of
+  making the user type the answer. A tap sends that answer as the user's next turn,
+  and the card collapses to show it. "Type another answer" opens the keyboard, and
+  "Change" re-opens the latest card. The card follows the assistant's language
+  (mirrored in Arabic) and supports VoiceOver/TalkBack and large text. Your app has
+  nothing to handle: like every widget, it is drawn by the native SDK.
+* **Arabic time ranges read in the right order.** A range such as
+  "٩:٠٠ – ١٠:٣٠ م" in list, `action_list` and question rows could show its end
+  before its start. Numbers and ranges are now kept left to right inside Arabic
+  text. English rows look exactly as in 2.2.0.
+* **One tap, one turn.** Tapping a question answer or an `action_list` row while
+  the assistant is still speaking can no longer start two turns.
+* The SDK version header now reads `flutter-2.3.0/ios-2.3.0` or
+  `flutter-2.3.0/android-2.3.0`.
+* Booking (`bookingMode`, `onBookingConfirmed`, `onAddFundsTapped`, `onError`),
+  forwarded headers and every 2.2.0 widget behave exactly as in 2.2.0.
+
 ## 2.2.0
 
 Bundles native **iOS 2.2.0** + **Android 2.2.0**. Booking confirmations can now

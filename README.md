@@ -15,7 +15,7 @@ dependencies:
   voqal_flutter:
     git:
       url: https://github.com/VoqalAI/voqal-flutter.git
-      ref: 2.2.0
+      ref: 2.3.0
 ```
 
 ### iOS
