@@ -1,14 +1,15 @@
 # voqal_flutter 2.3.0 release checklist
 
 Branch `release/2.3.0` (cut from tag `2.2.0`). Tagged `2.3.0` after the native SDKs
-shipped: it vendors the published `VoqalSDK-2.3.0.zip` (sha256
-`b66d81c0ee23c6395bc7c95afb457ce83034a384f514f1a22795bd6877dc236a`, the VoqalAI/voqal-ios
-2.3.0 checksum) and resolves the published `ai.voqal:voqal-sdk:2.3.0` (aar sha256
-`3a1ec7f95c1e4575fcc425882c09210d4aad96335c867adb874e0436daa502d2`).
+shipped. 2.3.0 was re-cut twice in place by founder decision; the current tag (re-cut r3,
+user location) vendors the published `VoqalSDK-2.3.0-r3.zip` (sha256
+`8122f5b69b1654dd01011fbdec1b39f5040f82ca7958f9f13cf6d4d63ed9ea7a`, the VoqalAI/voqal-ios
+2.3.0 checksum) and resolves the re-published `ai.voqal:voqal-sdk:2.3.0` (aar sha256
+`e9941dc144b01d35597bf2cfcb721f9941d0ed790feb61da21363515aec4f989`).
 
-2.3.0 is a drop-in over 2.2.0: the Dart API is unchanged (`git diff 2.2.0 -- lib`
-shows only `voqalFlutterVersion`). An app on 2.2.0 changes `ref: "2.2.0"` to
-`ref: "2.3.0"` and nothing else.
+2.3.0 is a drop-in over 2.2.0: the only Dart API added is the optional user location
+(`VoqalLocation`, `VoqalConfig.userLocation`, `Voqal.setUserLocation`/`clearUserLocation`).
+An app on 2.2.0 changes `ref: "2.2.0"` to `ref: "2.3.0"` and nothing else.
 
 ## Native heads this branch was verified against
 - iOS: VoqalAI/iOS-SDK `feat/question-widget` @ `524b521` (SDKConstants.version 2.3.0).

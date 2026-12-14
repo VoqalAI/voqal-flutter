@@ -1,8 +1,18 @@
 ## 2.3.0
 
 Bundles native **iOS 2.3.0** + **Android 2.3.0**. A drop-in over 2.2.0: change
-`ref: "2.2.0"` to `ref: "2.3.0"` and rebuild. No Dart API, config or callback
-changes, and no integration changes.
+`ref: "2.2.0"` to `ref: "2.3.0"` and rebuild. Nothing you already call changes;
+the only new API is the optional user location below.
+
+* **User location.** Your app can share where the user is, so the assistant can
+  answer "near me" questions. Pass a `VoqalLocation` (latitude and longitude, plus
+  an optional accuracy, label, address and place ids) as
+  `VoqalConfig.userLocation`, or call `voqal.setUserLocation(...)` at any time; it
+  applies from the next turn, even with the assistant open. Call
+  `voqal.clearUserLocation()` on sign-out or when permission is revoked. Your app
+  owns the permission prompt and the capture: Voqal never asks for permission,
+  never reads the location itself and stores nothing on the device. An invalid
+  location (see `VoqalLocation.isValid`) is not sent and clears the previous one.
 
 * **Question widget.** The assistant can ask one clarifying question (for
   example "Did you mean New Cairo?") as a card of 2 to 6 tappable answers, instead of

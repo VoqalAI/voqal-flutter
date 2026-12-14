@@ -160,6 +160,7 @@ public struct VoqalSDKConfiguration {
   public var observability: VoqalSDK.VoqalObservabilityOptions
   public var actionButton: VoqalSDK.VoqalActionButton?
   public var wrapper: VoqalSDK.VoqalWrapper?
+  public var userLocation: VoqalSDK.VoqalLocation?
   public var bookingMode: VoqalSDK.VoqalBookingMode
   public var addFundsButtonTitle: VoqalSDK.VoqalLocalizedText
   public var dismissOnAddFunds: Swift.Bool
@@ -226,6 +227,8 @@ public struct RecordingInteractionMode : Swift.OptionSet {
   public static var shared: VoqalSDK.VoqalSDKManager
   public func setup(configuration: VoqalSDK.VoqalSDKConfiguration)
   public func prewarm(delegate: any VoqalSDK.VocalButtonDelegate)
+  public func setUserLocation(_ location: VoqalSDK.VoqalLocation?)
+  public func clearUserLocation()
   public func addLogSink(_ sink: any VoqalSDK.VoqalLogSink)
   @discardableResult
   public func presentChat(from presenter: UIKit.UIViewController, delegate: (any VoqalSDK.VocalButtonDelegate)?, animated: Swift.Bool = true) -> VoqalSDK.VoqalChatViewController
@@ -824,6 +827,20 @@ public struct VoqalQuestion : Swift.Equatable {
 }
 extension VoqalSDK.VoqalQuestion : Swift.Decodable {
   public init(from decoder: any Swift.Decoder) throws
+}
+public struct VoqalLocation : Swift.Equatable, Swift.Sendable {
+  public var latitude: Swift.Double
+  public var longitude: Swift.Double
+  public var accuracyMeters: Swift.Double?
+  public var label: Swift.String?
+  public var address: Swift.String?
+  public var references: [Swift.String : Swift.String]
+  public var capturedAt: Foundation.Date?
+  public init(latitude: Swift.Double, longitude: Swift.Double, accuracyMeters: Swift.Double? = nil, label: Swift.String? = nil, address: Swift.String? = nil, references: [Swift.String : Swift.String] = [:], capturedAt: Foundation.Date? = nil)
+  public var isValid: Swift.Bool {
+    get
+  }
+  public static func == (a: VoqalSDK.VoqalLocation, b: VoqalSDK.VoqalLocation) -> Swift.Bool
 }
 extension VoqalSDK.RecordingError : Swift.Equatable {}
 extension VoqalSDK.RecordingError : Swift.Hashable {}
