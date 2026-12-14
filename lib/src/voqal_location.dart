@@ -26,8 +26,8 @@ class VoqalLocation {
   /// Degrees, finite, within -90..90.
   final double latitude;
 
-  /// Degrees, finite, within -180..180. The pair (0, 0) is rejected as an
-  /// unset default.
+  /// Degrees, finite, within -180..180. A pair that rounds to (0, 0) at 5 dp
+  /// is rejected as an unset default.
   final double longitude;
 
   /// Horizontal accuracy radius in meters: finite and >= 0, or null.
@@ -42,13 +42,14 @@ class VoqalLocation {
 
   /// Place ids from other systems (`what3words`, `google_place_id`,
   /// `plus_code`, ...). At most 8 entries; keys match `^[a-z0-9_]{1,40}$`;
-  /// values are up to 200 characters. An entry with a blank value is dropped,
-  /// not rejected.
+  /// values are trimmed and up to 200 characters. An entry with a blank value
+  /// is dropped, not rejected, but its key must still be valid.
   final Map<String, String> references;
 
   /// When the fix was taken. Sent as ISO-8601 UTC to the second.
   final DateTime? capturedAt;
 
+  static const double _wireScale = 1e5;
   static const double _maxLatitude = 90;
   static const double _maxLongitude = 180;
   static const int _maxLabelChars = 120;
@@ -65,7 +66,8 @@ class VoqalLocation {
   String? get invalidField {
     if (!_isCoordinate(latitude, _maxLatitude)) return 'latitude';
     if (!_isCoordinate(longitude, _maxLongitude)) return 'longitude';
-    if (latitude == 0 && longitude == 0) return 'longitude';
+    // (0, 0) is an unset default, judged on the 5 dp values the SDK sends.
+    if (_roundsToZero(latitude) && _roundsToZero(longitude)) return 'longitude';
     final double? accuracy = accuracyMeters;
     if (accuracy != null && !(accuracy.isFinite && accuracy >= 0)) {
       return 'accuracyMeters';
@@ -104,17 +106,22 @@ class VoqalLocation {
         trimmed.runes.length <= maxChars;
   }
 
+  // A bad key fails even when its value is blank. Values are trimmed; a blank
+  // one is dropped, and the 8-entry cap counts what is left.
   static bool _areReferences(Map<String, String> references) {
-    final Iterable<MapEntry<String, String>> kept = references.entries.where(
-      (MapEntry<String, String> entry) => entry.value.trim().isNotEmpty,
-    );
+    if (!references.keys.every(_referenceKey.hasMatch)) return false;
+    final List<String> kept = references.values
+        .map((String value) => value.trim())
+        .where((String value) => value.isNotEmpty)
+        .toList();
     return kept.length <= _maxReferences &&
         kept.every(
-          (MapEntry<String, String> entry) =>
-              _referenceKey.hasMatch(entry.key) &&
-              entry.value.runes.length <= _maxReferenceValueChars,
+          (String value) => value.runes.length <= _maxReferenceValueChars,
         );
   }
+
+  // Dart's round() rounds half away from zero, like the native SDKs.
+  static bool _roundsToZero(double value) => (value * _wireScale).round() == 0;
 
   @override
   bool operator ==(Object other) =>

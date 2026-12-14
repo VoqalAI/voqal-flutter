@@ -279,7 +279,8 @@ class VoqalConfig {
   /// The user's location as captured by your app, sent with every turn so the
   /// assistant can answer "near me" without asking for an area. Voqal never asks
   /// for location permission: your app does. A later `Voqal.setUserLocation` or
-  /// `Voqal.clearUserLocation` wins. Null (the default) sends no location.
+  /// `Voqal.clearUserLocation` wins. Null (the default) leaves a location set
+  /// at runtime untouched; `Voqal.clearUserLocation` is the explicit clear.
   final VoqalLocation? userLocation;
 
   /// Serializes to a primitives-only map for the method channel.

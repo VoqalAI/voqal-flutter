@@ -125,6 +125,38 @@ void main() {
       );
     });
 
+    test('a pair that rounds to (0, 0) at 5 dp is invalid', () {
+      expect(
+        const VoqalLocation(
+          latitude: 0.000004,
+          longitude: -0.000004,
+        ).invalidField,
+        'longitude',
+      );
+    });
+
+    test('a bad reference key fails even with a blank value', () {
+      expect(
+        const VoqalLocation(
+          latitude: 30,
+          longitude: 31,
+          references: <String, String>{'Bad Key': '  '},
+        ).invalidField,
+        'references',
+      );
+    });
+
+    test('reference values are trimmed before the length check', () {
+      expect(
+        VoqalLocation(
+          latitude: 30,
+          longitude: 31,
+          references: <String, String>{'osm_id': '  ${'1' * 200}  '},
+        ).isValid,
+        isTrue,
+      );
+    });
+
     test('a blank label counts as absent', () {
       expect(
         const VoqalLocation(latitude: 30, longitude: 31, label: '  ').isValid,
