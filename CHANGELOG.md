@@ -17,6 +17,10 @@ changes, and no integration changes.
   text. English rows look exactly as in 2.2.0.
 * **One tap, one turn.** Tapping a question answer or an `action_list` row while
   the assistant is still speaking can no longer start two turns.
+* **Follow-up suggestions underline every line.** A suggestion that wraps onto
+  several lines is underlined on each line, like ordinary link text, and tapping
+  anywhere on its text sends it (iOS), with TalkBack reading it as one button
+  (Android).
 * The SDK version header now reads `flutter-2.3.0/ios-2.3.0` or
   `flutter-2.3.0/android-2.3.0`.
 * Booking (`bookingMode`, `onBookingConfirmed`, `onAddFundsTapped`, `onError`),
