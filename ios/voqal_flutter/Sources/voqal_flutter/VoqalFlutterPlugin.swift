@@ -109,9 +109,13 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
       result(nil)
 
     case "setUserLocation":
+      // Hop to main like setup, so a setup followed by setUserLocation applies in call order.
       // nil clears; the native SDK validates and clears on invalid input too.
-      VoqalSDKManager.shared.setUserLocation(LocationBridge.location(from: call.arguments))
-      result(nil)
+      let location = LocationBridge.location(from: call.arguments)
+      DispatchQueue.main.async {
+        VoqalSDKManager.shared.setUserLocation(location)
+        result(nil)
+      }
 
     case "prewarm":
       DispatchQueue.main.async {
