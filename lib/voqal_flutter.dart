@@ -2,7 +2,10 @@ import 'src/voqal_booking.dart';
 import 'src/voqal_config.dart';
 import 'src/voqal_error.dart';
 import 'src/voqal_flutter_version.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import 'src/voqal_image.dart';
+import 'src/voqal_location.dart';
 import 'voqal_flutter_platform_interface.dart';
 
 export 'src/voqal_booking.dart';
@@ -11,6 +14,7 @@ export 'src/voqal_error.dart';
 export 'src/voqal_flutter_version.dart';
 export 'src/voqal_forwarded_headers.dart';
 export 'src/voqal_image.dart';
+export 'src/voqal_location.dart';
 
 /// Entry point for the Voqal voice assistant.
 ///
@@ -138,6 +142,35 @@ class Voqal {
   /// call — the native delegate is the single source of truth.
   Future<void> setCredentials(String token, {String? metadataJson}) =>
       _platform.setCredentials(token, metadataJson);
+
+  /// Shares the user's [location] with the assistant, or stops sharing it when
+  /// null.
+  ///
+  /// Voqal never asks for location permission: get the fix in your app and
+  /// pass it here, again whenever you get a fresh one. It applies from the next
+  /// turn, even with the assistant open, and is not stored on the device. An
+  /// invalid location (see [VoqalLocation.isValid]) never throws: the native SDK
+  /// clears the stored value, because a stale location is worse than none, and
+  /// logs only the failing field's name.
+  Future<void> setUserLocation(VoqalLocation? location) {
+    _warnIfInvalid(location);
+    return _platform.setUserLocation(location?.toMap());
+  }
+
+  /// Stops sharing a location, e.g. on sign-out or when permission is revoked.
+  Future<void> clearUserLocation() => _platform.setUserLocation(null);
+
+  /// Debug-only hint naming the field the native SDK will reject. Never throws,
+  /// so debug and release behave the same; never prints the values.
+  static void _warnIfInvalid(VoqalLocation? location) {
+    assert(() {
+      final String? field = location?.invalidField;
+      if (field != null) {
+        debugPrint('Voqal: setUserLocation rejected, invalid $field');
+      }
+      return true;
+    }());
+  }
 
   /// Opens the engine connection in the background so the first turn is fast.
   Future<void> prewarm() => _platform.prewarm();

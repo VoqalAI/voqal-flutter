@@ -108,6 +108,11 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
       Self.cacheForwardedHeaders(headers ?? [:])
       result(nil)
 
+    case "setUserLocation":
+      // nil clears; the native SDK validates and clears on invalid input too.
+      VoqalSDKManager.shared.setUserLocation(LocationBridge.location(from: call.arguments))
+      result(nil)
+
     case "prewarm":
       DispatchQueue.main.async {
         VoqalSDKManager.shared.prewarm(delegate: Self.coordinator)
@@ -182,6 +187,7 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
       configuration.wrapper = VoqalWrapper(name: wrapperName, version: version)
     }
     applyBooking(from: config, to: &configuration)
+    configuration.userLocation = LocationBridge.location(from: config["userLocation"])
     return configuration
   }
 

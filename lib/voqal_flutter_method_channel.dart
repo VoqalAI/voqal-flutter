@@ -158,6 +158,12 @@ class MethodChannelVoqalFlutter extends VoqalFlutterPlatform {
   }
 
   @override
+  Future<void> setUserLocation(Map<String, Object?>? location) {
+    ensureHandlerRegistered();
+    return methodChannel.invokeMethod<void>('setUserLocation', location);
+  }
+
+  @override
   Future<void> prewarm() async {
     ensureHandlerRegistered();
     await _syncForwardedHeaders();

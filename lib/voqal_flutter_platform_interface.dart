@@ -73,6 +73,12 @@ abstract class VoqalFlutterPlatform extends PlatformInterface {
     throw UnimplementedError('setForwardedHeaders() has not been implemented.');
   }
 
+  /// Pushes the user's location (a `VoqalLocation.toMap()` map) to the native
+  /// SDK, or clears it when [location] is null. The native SDK validates it.
+  Future<void> setUserLocation(Map<String, Object?>? location) {
+    throw UnimplementedError('setUserLocation() has not been implemented.');
+  }
+
   /// Warms the engine connection in the background.
   Future<void> prewarm() {
     throw UnimplementedError('prewarm() has not been implemented.');

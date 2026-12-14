@@ -8,6 +8,7 @@ library;
 
 import 'voqal_booking.dart';
 import 'voqal_image.dart';
+import 'voqal_location.dart';
 
 /// Requested color scheme for the assistant surface.
 enum VoqalAppearance {
@@ -175,6 +176,7 @@ class VoqalConfig {
     this.addFundsButtonTitle = defaultAddFundsButtonTitle,
     this.dismissOnAddFunds = true,
     this.hostActionTimeoutSeconds = defaultHostActionTimeoutSeconds,
+    this.userLocation,
   }) : assert(
          hostActionTimeoutSeconds > 0,
          'VoqalConfig.hostActionTimeoutSeconds must be positive',
@@ -274,6 +276,12 @@ class VoqalConfig {
   /// booking's outcome as unknown (`host_timeout`). Must be positive. Default 300.
   final int hostActionTimeoutSeconds;
 
+  /// The user's location as captured by your app, sent with every turn so the
+  /// assistant can answer "near me" without asking for an area. Voqal never asks
+  /// for location permission: your app does. A later `Voqal.setUserLocation` or
+  /// `Voqal.clearUserLocation` wins. Null (the default) sends no location.
+  final VoqalLocation? userLocation;
+
   /// Serializes to a primitives-only map for the method channel.
   ///
   /// Omits null fields so the native bridges fall back to their own defaults.
@@ -296,5 +304,6 @@ class VoqalConfig {
     'addFundsButtonTitle': addFundsButtonTitle.toMap(),
     'dismissOnAddFunds': dismissOnAddFunds,
     'hostActionTimeoutSeconds': hostActionTimeoutSeconds,
+    if (userLocation != null) 'userLocation': userLocation!.toMap(),
   };
 }

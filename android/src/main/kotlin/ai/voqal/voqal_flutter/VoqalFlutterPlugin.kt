@@ -139,6 +139,12 @@ class VoqalFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 result.success(null)
             }
 
+            "setUserLocation" -> {
+                // Null clears; the native SDK validates and clears on invalid input too.
+                VoqalSDK.setUserLocation(LocationBridge.location(call.arguments))
+                result.success(null)
+            }
+
             "prewarm" -> {
                 VoqalSDK.prewarm(delegate)
                 result.success(null)
@@ -207,6 +213,7 @@ class VoqalFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             hostActionTimeoutSeconds = BookingBridge.timeoutSeconds(config["hostActionTimeoutSeconds"])
                 ?: defaults.hostActionTimeoutSeconds,
             wrapper = (config["wrapperVersion"] as? String)?.let { VoqalWrapper(VoqalWrapper.FLUTTER, it) },
+            userLocation = LocationBridge.location(config["userLocation"]),
         )
     }
 
