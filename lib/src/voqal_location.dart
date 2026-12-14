@@ -42,7 +42,8 @@ class VoqalLocation {
 
   /// Place ids from other systems (`what3words`, `google_place_id`,
   /// `plus_code`, ...). At most 8 entries; keys match `^[a-z0-9_]{1,40}$`;
-  /// values are 1-200 characters.
+  /// values are up to 200 characters. An entry with a blank value is dropped,
+  /// not rejected.
   final Map<String, String> references;
 
   /// When the fix was taken. Sent as ISO-8601 UTC to the second.
@@ -94,19 +95,26 @@ class VoqalLocation {
   static bool _isCoordinate(double value, double bound) =>
       value.isFinite && value >= -bound && value <= bound;
 
+  // Lengths count Unicode code points (runes), as the engine's Python `len`
+  // and the native SDKs do, so an emoji counts once.
   static bool _fits(String? text, int maxChars) {
     final String? trimmed = text?.trim();
-    return trimmed == null || trimmed.isEmpty || trimmed.length <= maxChars;
+    return trimmed == null ||
+        trimmed.isEmpty ||
+        trimmed.runes.length <= maxChars;
   }
 
-  static bool _areReferences(Map<String, String> references) =>
-      references.length <= _maxReferences &&
-      references.entries.every(
-        (MapEntry<String, String> entry) =>
-            _referenceKey.hasMatch(entry.key) &&
-            entry.value.trim().isNotEmpty &&
-            entry.value.length <= _maxReferenceValueChars,
-      );
+  static bool _areReferences(Map<String, String> references) {
+    final Iterable<MapEntry<String, String>> kept = references.entries.where(
+      (MapEntry<String, String> entry) => entry.value.trim().isNotEmpty,
+    );
+    return kept.length <= _maxReferences &&
+        kept.every(
+          (MapEntry<String, String> entry) =>
+              _referenceKey.hasMatch(entry.key) &&
+              entry.value.runes.length <= _maxReferenceValueChars,
+        );
+  }
 
   @override
   bool operator ==(Object other) =>

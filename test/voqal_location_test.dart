@@ -65,14 +65,6 @@ void main() {
             ),
             'references',
           ),
-          'blank reference value': (
-            const VoqalLocation(
-              latitude: 30,
-              longitude: 31,
-              references: <String, String>{'osm_id': ' '},
-            ),
-            'references',
-          ),
           'nine references': (
             VoqalLocation(
               latitude: 30,
@@ -88,6 +80,49 @@ void main() {
       test('$name is invalid and names ${entry.$2}', () {
         expect(entry.$1.invalidField, entry.$2);
       });
+    });
+
+    test('a blank reference value is dropped, not rejected', () {
+      expect(
+        const VoqalLocation(
+          latitude: 30,
+          longitude: 31,
+          references: <String, String>{'osm_id': ' '},
+        ).isValid,
+        isTrue,
+      );
+    });
+
+    test('the 8-entry cap counts references after dropping blanks', () {
+      expect(
+        VoqalLocation(
+          latitude: 30,
+          longitude: 31,
+          references: <String, String>{
+            for (int i = 1; i <= 8; i++) 'key_$i': 'v',
+            'key_9': ' ',
+          },
+        ).isValid,
+        isTrue,
+      );
+    });
+
+    test('label length counts code points, so 120 emoji are valid', () {
+      expect(
+        VoqalLocation(latitude: 30, longitude: 31, label: '🎾' * 120).isValid,
+        isTrue,
+      );
+    });
+
+    test('121 emoji in a label are invalid', () {
+      expect(
+        VoqalLocation(
+          latitude: 30,
+          longitude: 31,
+          label: '🎾' * 121,
+        ).invalidField,
+        'label',
+      );
     });
 
     test('a blank label counts as absent', () {
