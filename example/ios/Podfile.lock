@@ -5,7 +5,7 @@ PODS:
   - Sentry (8.58.3):
     - Sentry/Core (= 8.58.3)
   - Sentry/Core (8.58.3)
-  - voqal_flutter (2.3.0):
+  - voqal_flutter (2.3.1):
     - Flutter
     - Sentry (~> 8.0)
 
@@ -30,7 +30,7 @@ SPEC CHECKSUMS:
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
   integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
   Sentry: 108fdbb76299c4189af12246bf0308c09c278922
-  voqal_flutter: b3b164a51b8acf734d240c2e458970407c6250de
+  voqal_flutter: 86d6efd7eaf2cff3614573cd5fc4df653befa736
 
 PODFILE CHECKSUM: 0f3738e3a1f9c88dffef5585fe9d23c498cf099f
 

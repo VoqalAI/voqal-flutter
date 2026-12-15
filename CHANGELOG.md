@@ -1,3 +1,17 @@
+## 2.3.1
+
+Bundles native **iOS 2.3.1** + **Android 2.3.1**. A drop-in over 2.3.0: change
+`ref: "2.3.0"` to `ref: "2.3.1"` and rebuild. No API changes.
+The SDK version header now reads `flutter-2.3.1/ios-2.3.1` or `flutter-2.3.1/android-2.3.1`.
+
+* **The answer scrolls into view on its own.** While the assistant answers, the
+  conversation now follows the newest text down, and when a list or card arrives it
+  stops at the card's top, so a long list starts at its first row. Scrolling up stops
+  the following until the next answer, or until the user scrolls back to the bottom; it
+  never fights the user's finger. It works in Arabic, with the keyboard up and in voice
+  mode, and jumps instead of animating when the system asks for reduced motion. Your app
+  has nothing to configure.
+
 ## 2.3.0
 
 Bundles native **iOS 2.3.0** + **Android 2.3.0**. A drop-in over 2.2.0: change

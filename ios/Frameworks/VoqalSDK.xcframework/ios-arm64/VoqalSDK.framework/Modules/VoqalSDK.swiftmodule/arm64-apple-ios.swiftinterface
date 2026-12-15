@@ -301,11 +301,12 @@ public struct DoneSpec : Swift.Decodable, Swift.Equatable {
 public struct ExecuteResponse : Swift.Decodable, Swift.Equatable {
   public let done: VoqalSDK.DoneSpec
   public let speak: Swift.String?
+  public let widgets: [VoqalSDK.Widget]?
   public var errorCode: Swift.String? {
     get
   }
-  public static func == (a: VoqalSDK.ExecuteResponse, b: VoqalSDK.ExecuteResponse) -> Swift.Bool
   public init(from decoder: any Swift.Decoder) throws
+  public static func == (a: VoqalSDK.ExecuteResponse, b: VoqalSDK.ExecuteResponse) -> Swift.Bool
 }
 public struct ErrorEnvelope : Swift.Decodable, Swift.Equatable {
   public struct Detail : Swift.Decodable, Swift.Equatable {
