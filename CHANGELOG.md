@@ -14,6 +14,12 @@ the only new API is the optional user location below.
   never reads the location itself and stores nothing on the device. An invalid
   location (see `VoqalLocation.isValid`) is not sent and clears the previous one.
 
+* **Powered by Voqal.** A small "Powered by Voqal" pill now sits at the foot of the
+  voice dock, under the listening state. Tapping it opens voqal.ai, and it is guarded
+  against accidental taps. It scales with large text up to a cap and is read as a
+  link by screen readers. It hides while the user is typing. On Android the dock is
+  about 18dp taller in voice mode to make room for it. Your app has nothing to
+  configure.
 * **Question widget.** The assistant can ask one clarifying question (for
   example "Did you mean New Cairo?") as a card of 2 to 6 tappable answers, instead of
   making the user type the answer. A tap sends that answer as the user's next turn,

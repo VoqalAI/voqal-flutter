@@ -1,11 +1,11 @@
 # voqal_flutter 2.3.0 release checklist
 
 Branch `release/2.3.0` (cut from tag `2.2.0`). Tagged `2.3.0` after the native SDKs
-shipped. 2.3.0 was re-cut twice in place by founder decision; the current tag (re-cut r3,
-user location) vendors the published `VoqalSDK-2.3.0-r3.zip` (sha256
-`8122f5b69b1654dd01011fbdec1b39f5040f82ca7958f9f13cf6d4d63ed9ea7a`, the VoqalAI/voqal-ios
+shipped. 2.3.0 was re-cut three times in place by founder decision; the current tag (re-cut r4,
+Powered by Voqal pill) vendors the published `VoqalSDK-2.3.0-r4.zip` (sha256
+`15fcf6239ef1b06f902756071c0e238da357d139168f904adf5591af41f5b645`, the VoqalAI/voqal-ios
 2.3.0 checksum) and resolves the re-published `ai.voqal:voqal-sdk:2.3.0` (aar sha256
-`e9941dc144b01d35597bf2cfcb721f9941d0ed790feb61da21363515aec4f989`).
+`6a78824c7947b15fb3e766987673b4f88d948e8a9f3b4888efe76e0c2e36fbf2`).
 
 2.3.0 is a drop-in over 2.2.0: the only Dart API added is the optional user location
 (`VoqalLocation`, `VoqalConfig.userLocation`, `Voqal.setUserLocation`/`clearUserLocation`).
