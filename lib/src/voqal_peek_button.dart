@@ -1,12 +1,9 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
-import 'peek/peek_move.dart';
 import 'peek/peek_painter.dart';
-import 'peek/peek_pose.dart';
-import 'peek/peek_schedule.dart';
+import 'peek/peek_player.dart';
 
 /// A round button with a padel ball that peeks over a racket: it says hello,
 /// blinks, looks around, tilts its head and pops up now and then. Pressing it makes
@@ -19,6 +16,10 @@ import 'peek/peek_schedule.dart';
 /// floatingActionButton: VoqalPeekButton(onPressed: voqal.present),
 /// ```
 ///
+/// It makes its entrance the first time it can be seen, and again when the app
+/// returns after a minute or more in the background; returning from another
+/// page or from the assistant gets a smaller hello.
+///
 /// The button is a still icon when the user has asked for reduced motion, and
 /// nothing runs while the app is in the background or the button is in a
 /// subtree whose [TickerMode] is off, such as a covered route.
@@ -30,9 +31,10 @@ class VoqalPeekButton extends StatefulWidget {
     this.size = defaultSize,
     this.semanticLabel,
   }) : _random = null,
+       _now = DateTime.now,
        assert(size > 0, 'size must be positive');
 
-  /// Creates the button with its timing driven by [random].
+  /// Creates the button with its timing driven by [random] and [now].
   @visibleForTesting
   const VoqalPeekButton.withRandom({
     super.key,
@@ -40,7 +42,9 @@ class VoqalPeekButton extends StatefulWidget {
     this.size = defaultSize,
     this.semanticLabel,
     required Random random,
+    DateTime Function() now = DateTime.now,
   }) : _random = random,
+       _now = now,
        assert(size > 0, 'size must be positive');
 
   /// The default diameter, the size of a standard floating action button.
@@ -58,6 +62,7 @@ class VoqalPeekButton extends StatefulWidget {
   final String? semanticLabel;
 
   final Random? _random;
+  final DateTime Function() _now;
 
   @override
   State<VoqalPeekButton> createState() => _VoqalPeekButtonState();
@@ -68,64 +73,60 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
   static const double _minTapExtent = 48;
   static const String _defaultLabel = 'Assistant';
 
-  final ValueNotifier<PeekPose> _pose = ValueNotifier<PeekPose>(PeekPose.rest);
-  late final PeekPainter _painter = PeekPainter(_pose);
-  late final AnimationController _controller = AnimationController(vsync: this);
-  late final PeekSchedule _schedule = PeekSchedule(widget._random ?? Random());
-
-  /// Waits between moments, so no ticker runs while the button is still.
-  Timer? _pause;
-  PeekMove _move = PeekMove.settle();
-  PeekPose _moveStart = PeekPose.rest;
-  bool _isHeld = false;
-  bool _isAnimating = false;
+  late final PeekPlayer _player;
+  late final PeekPainter _painter;
 
   @override
   void initState() {
     super.initState();
-    _controller
-      ..addListener(_updatePose)
-      ..addStatusListener(_onMoveStatusChanged);
+    _player = PeekPlayer(
+      vsync: this,
+      random: widget._random ?? Random(),
+      now: widget._now,
+    );
+    _painter = PeekPainter(_player.pose);
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _syncAnimating();
+    _player.setStage(_findStage());
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) => _syncAnimating();
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isInBackground(state) ? _player.leaveApp() : _player.returnToApp();
+    _player.setStage(_findStage());
+  }
 
   /// iOS reports Reduce Motion here and not through [MediaQuery].
   @override
-  void didChangeAccessibilityFeatures() => _syncAnimating();
+  void didChangeAccessibilityFeatures() => _player.setStage(_findStage());
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _pause?.cancel();
-    _controller.dispose();
-    _pose.dispose();
+    _player.dispose();
     super.dispose();
   }
 
-  void _syncAnimating() {
-    final bool shouldAnimate =
-        // `valuesOf` replaces `of` but is missing on the oldest supported Flutter.
-        // ignore: deprecated_member_use
-        TickerMode.of(context) && _isAppVisible && !_isMotionReduced;
-    if (shouldAnimate == _isAnimating) return;
-    _isAnimating = shouldAnimate;
-    shouldAnimate ? _waitToGreet() : _freeze();
+  PeekStage _findStage() {
+    if (_isMotionReduced) return PeekStage.still;
+    final AppLifecycleState? state = WidgetsBinding.instance.lifecycleState;
+    // `valuesOf` replaces `of` but is missing on the oldest supported Flutter.
+    // ignore: deprecated_member_use
+    if (!TickerMode.of(context) || _isInBackground(state)) {
+      return PeekStage.away;
+    }
+    return state == AppLifecycleState.inactive
+        ? PeekStage.waiting
+        : PeekStage.onScreen;
   }
 
-  /// An inactive app is still on screen, for example while the assistant opens
-  /// over it, so only a hidden one counts as out of sight.
-  bool get _isAppVisible => switch (WidgetsBinding.instance.lifecycleState) {
-    null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
-    _ => false,
+  static bool _isInBackground(AppLifecycleState? state) => switch (state) {
+    null || AppLifecycleState.resumed || AppLifecycleState.inactive => false,
+    _ => true,
   };
 
   bool get _isMotionReduced =>
@@ -136,56 +137,8 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
           .accessibilityFeatures
           .reduceMotion;
 
-  void _freeze() {
-    _pause?.cancel();
-    _controller.stop();
-    _pose.value = PeekPose.rest;
-  }
-
-  void _waitToGreet() {
-    _pause?.cancel();
-    _pause = Timer(PeekSchedule.greetingDelay, () => _play(PeekMove.greet()));
-  }
-
-  void _waitForNextMove() {
-    _pause?.cancel();
-    _pause = Timer(_schedule.nextDelay(), () => _play(_schedule.nextMove()));
-  }
-
-  void _play(PeekMove move) {
-    if (!_isAnimating) return;
-    _pause?.cancel();
-    _move = move;
-    _moveStart = _pose.value;
-    _controller
-      ..duration = move.duration
-      ..forward(from: 0);
-  }
-
-  void _updatePose() => _pose.value = _move.poseAt(
-    _moveStart,
-    _move.duration * _controller.value,
-  );
-
-  void _onMoveStatusChanged(AnimationStatus status) {
-    if (status == AnimationStatus.completed && !_isHeld) _waitForNextMove();
-  }
-
-  void _press() {
-    _isHeld = true;
-    _play(PeekMove.duck());
-  }
-
-  /// The finger lifted or moved away. A tap is reported straight after, and
-  /// then opens from the same pose, so this settling is never seen.
-  void _release() {
-    if (!_isHeld) return;
-    _isHeld = false;
-    _play(PeekMove.settle());
-  }
-
   void _onTap() {
-    _play(PeekMove.opening(isAlreadyDucked: _pose.value == PeekPose.ducked));
+    _player.open();
     widget.onPressed();
   }
 
@@ -197,12 +150,12 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
     // A gesture detector can hold back a tap down for 100 ms, so the duck
     // listens to the pointer itself.
     child: Listener(
-      onPointerDown: (_) => _press(),
-      onPointerUp: (_) => _release(),
-      onPointerCancel: (_) => _release(),
+      onPointerDown: (_) => _player.press(),
+      onPointerUp: (_) => _player.release(),
+      onPointerCancel: (_) => _player.release(),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapCancel: _release,
+        onTapCancel: _player.release,
         onTap: _onTap,
         child: SizedBox.square(
           dimension: max(widget.size, _minTapExtent),

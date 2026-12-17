@@ -10,9 +10,6 @@ class PeekSchedule {
   /// Creates a schedule driven by [random].
   PeekSchedule(this._random);
 
-  /// How soon the button greets the user after it appears.
-  static const Duration greetingDelay = Duration(milliseconds: 350);
-
   /// The shortest stillness between two moments.
   static const Duration shortestPause = Duration(milliseconds: 600);
 

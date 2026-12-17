@@ -1,64 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:voqal_flutter/src/peek/peek_painter.dart';
 import 'package:voqal_flutter/src/peek/peek_pose.dart';
-import 'package:voqal_flutter/src/peek/peek_schedule.dart';
 import 'package:voqal_flutter/voqal_flutter.dart';
 
-import 'scripted_random.dart';
+import 'peek_test_app.dart';
 
-/// Far enough into the greeting for the ball to be well above the racket.
-const Duration _midGreeting = Duration(milliseconds: 200);
-
-/// The button with the shortest pauses, in an app-like frame.
-Widget _host({
-  VoidCallback? onPressed,
-  double size = VoqalPeekButton.defaultSize,
-  String? semanticLabel,
-  bool isTicking = true,
-  bool disableAnimations = false,
-  TextDirection textDirection = TextDirection.ltr,
-}) => MediaQuery(
-  data: MediaQueryData(disableAnimations: disableAnimations),
-  child: Directionality(
-    textDirection: textDirection,
-    child: TickerMode(
-      enabled: isTicking,
-      child: Center(
-        child: VoqalPeekButton.withRandom(
-          onPressed: onPressed ?? () {},
-          size: size,
-          semanticLabel: semanticLabel,
-          random: ScriptedRandom(<int>[]),
-        ),
-      ),
-    ),
-  ),
-);
-
-PeekPose _pose(WidgetTester tester) {
-  final Finder paint = find.descendant(
-    of: find.byType(VoqalPeekButton),
-    matching: find.byType(CustomPaint),
-  );
-  return (tester.widget<CustomPaint>(paint).painter! as PeekPainter).pose.value;
-}
-
-Future<void> _pumpIntoGreeting(WidgetTester tester) async {
-  await tester.pump(PeekSchedule.greetingDelay);
-  await tester.pump();
-  await tester.pump(_midGreeting);
-}
-
-/// Long enough for the next idle move to have started, were one allowed.
-Future<void> _pumpPastNextMove(WidgetTester tester) async {
-  await tester.pump(PeekSchedule.longestPause);
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 40));
-}
-
-void _setLifecycle(WidgetTester tester, List<AppLifecycleState> states) =>
-    states.forEach(tester.binding.handleAppLifecycleStateChanged);
+/// Far enough into the entrance for the ball to be well above the racket.
+const Duration _midEntrance = Duration(milliseconds: 260);
 
 class _CallbackPainter extends CustomPainter {
   _CallbackPainter(this.onPaint);
@@ -76,7 +24,7 @@ void main() {
   group('tap', () {
     testWidgets('calls onPressed once', (WidgetTester tester) async {
       int pressCount = 0;
-      await tester.pumpWidget(_host(onPressed: () => pressCount++));
+      await tester.pumpWidget(peekApp(onPressed: () => pressCount++));
       await tester.tap(find.byType(VoqalPeekButton));
       await tester.pumpAndSettle();
       expect(pressCount, 1);
@@ -86,20 +34,20 @@ void main() {
       WidgetTester tester,
     ) async {
       int pressCount = 0;
-      await tester.pumpWidget(_host(onPressed: () => pressCount++));
+      await tester.pumpWidget(peekApp(onPressed: () => pressCount++));
       await tester.tap(find.byType(VoqalPeekButton));
       expect(pressCount, 1);
     });
 
     testWidgets('ducks and stays down while held', (WidgetTester tester) async {
-      await tester.pumpWidget(_host());
+      await tester.pumpWidget(peekApp());
       final TestGesture gesture = await tester.startGesture(
         tester.getCenter(find.byType(VoqalPeekButton)),
       );
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(milliseconds: 200));
-      await _pumpPastNextMove(tester);
-      expect(_pose(tester), PeekPose.ducked);
+      await pumpPastNextMove(tester);
+      expect(poseOf(tester), PeekPose.ducked);
       await gesture.up();
     });
 
@@ -110,7 +58,7 @@ void main() {
         Directionality(
           textDirection: TextDirection.ltr,
           child: ListView(
-            children: <Widget>[_host(), const SizedBox(height: 2000)],
+            children: <Widget>[peekApp(), const SizedBox(height: 2000)],
           ),
         ),
       );
@@ -119,7 +67,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
-      expect(_pose(tester), PeekPose.ducked);
+      expect(poseOf(tester), PeekPose.ducked);
       await gesture.up();
     });
 
@@ -127,7 +75,7 @@ void main() {
       WidgetTester tester,
     ) async {
       int pressCount = 0;
-      await tester.pumpWidget(_host(onPressed: () => pressCount++));
+      await tester.pumpWidget(peekApp(onPressed: () => pressCount++));
       final TestGesture gesture = await tester.startGesture(
         tester.getCenter(find.byType(VoqalPeekButton)),
       );
@@ -135,12 +83,12 @@ void main() {
       await gesture.moveBy(const Offset(0, 200));
       await gesture.up();
       await tester.pumpAndSettle();
-      expect((pressCount, _pose(tester)), (0, PeekPose.rest));
+      expect((pressCount, poseOf(tester)), (0, PeekPose.rest));
     });
 
     testWidgets('small sizes keep a 48 tap area', (WidgetTester tester) async {
       int pressCount = 0;
-      await tester.pumpWidget(_host(size: 24, onPressed: () => pressCount++));
+      await tester.pumpWidget(peekApp(size: 24, onPressed: () => pressCount++));
       final Offset centre = tester.getCenter(find.byType(VoqalPeekButton));
       await tester.tapAt(centre + const Offset(22, 22));
       expect(
@@ -151,46 +99,15 @@ void main() {
   });
 
   group('idle', () {
-    testWidgets('greets within half a second of appearing', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(_host());
-      await tester.pump(PeekSchedule.greetingDelay);
-      await tester.pump();
-      await tester.pump(
-        const Duration(milliseconds: 490) - PeekSchedule.greetingDelay,
-      );
-      expect(_pose(tester), isNot(PeekPose.rest));
-    });
-
-    testWidgets('runs no ticker between moments', (WidgetTester tester) async {
-      await tester.pumpWidget(_host());
-      await tester.pump(PeekSchedule.greetingDelay);
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(
-        (_pose(tester), tester.binding.transientCallbackCount),
-        (PeekPose.rest, 0),
-      );
-    });
-
-    testWidgets('keeps going after the greeting', (WidgetTester tester) async {
-      await tester.pumpWidget(_host());
-      await tester.pump(PeekSchedule.greetingDelay);
-      await tester.pumpAndSettle();
-      await _pumpPastNextMove(tester);
-      expect(_pose(tester), isNot(PeekPose.rest));
-    });
-
     testWidgets('does not repaint its neighbours', (WidgetTester tester) async {
       int neighbourPaintCount = 0;
       await tester.pumpWidget(
         CustomPaint(
           painter: _CallbackPainter(() => neighbourPaintCount++),
-          child: _host(),
+          child: peekApp(),
         ),
       );
-      await _pumpIntoGreeting(tester);
+      await pumpFrames(tester, _midEntrance);
       await tester.pumpAndSettle();
       expect(neighbourPaintCount, 1);
     });
@@ -200,10 +117,10 @@ void main() {
     testWidgets('when MediaQuery disables animations', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_host(disableAnimations: true));
-      await _pumpIntoGreeting(tester);
+      await tester.pumpWidget(peekApp(disableAnimations: true));
+      await pumpFrames(tester, _midEntrance);
       expect(
-        (_pose(tester), tester.binding.transientCallbackCount),
+        (poseOf(tester), tester.binding.transientCallbackCount),
         (PeekPose.rest, 0),
       );
     });
@@ -214,23 +131,23 @@ void main() {
       addTearDown(
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
-      await tester.pumpWidget(_host());
-      await _pumpIntoGreeting(tester);
-      expect(_pose(tester), PeekPose.rest);
+      await tester.pumpWidget(peekApp());
+      await pumpFrames(tester, _midEntrance);
+      expect(poseOf(tester), PeekPose.rest);
     });
 
     testWidgets('when Reduce Motion is switched on mid-move', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_host());
-      await _pumpIntoGreeting(tester);
+      await tester.pumpWidget(peekApp());
+      await pumpFrames(tester, _midEntrance);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(reduceMotion: true);
       addTearDown(
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
       await tester.pump();
-      expect(_pose(tester), PeekPose.rest);
+      expect(poseOf(tester), PeekPose.rest);
     });
 
     testWidgets('but still calls onPressed, with reduced motion', (
@@ -238,82 +155,82 @@ void main() {
     ) async {
       int pressCount = 0;
       await tester.pumpWidget(
-        _host(disableAnimations: true, onPressed: () => pressCount++),
+        peekApp(disableAnimations: true, onPressed: () => pressCount++),
       );
       await tester.tap(find.byType(VoqalPeekButton));
       await tester.pump(const Duration(milliseconds: 100));
-      expect((pressCount, _pose(tester)), (1, PeekPose.rest));
+      expect((pressCount, poseOf(tester)), (1, PeekPose.rest));
     });
 
     testWidgets('when TickerMode is off', (WidgetTester tester) async {
-      await tester.pumpWidget(_host(isTicking: false));
-      await _pumpIntoGreeting(tester);
+      await tester.pumpWidget(peekApp(isTicking: false));
+      await pumpFrames(tester, _midEntrance);
       expect(
-        (_pose(tester), tester.binding.transientCallbackCount),
-        (PeekPose.rest, 0),
+        (poseOf(tester), tester.binding.transientCallbackCount),
+        (PeekPose.hidden, 0),
       );
     });
 
     testWidgets('when TickerMode turns off mid-move', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_host());
-      await _pumpIntoGreeting(tester);
-      await tester.pumpWidget(_host(isTicking: false));
+      await tester.pumpWidget(peekApp());
+      await pumpFrames(tester, _midEntrance);
+      await tester.pumpWidget(peekApp(isTicking: false));
       expect(
-        (_pose(tester), tester.binding.transientCallbackCount),
-        (PeekPose.rest, 0),
+        (poseOf(tester), tester.binding.transientCallbackCount),
+        (PeekPose.hidden, 0),
       );
     });
 
     testWidgets('until TickerMode turns back on', (WidgetTester tester) async {
-      await tester.pumpWidget(_host(isTicking: false));
-      await tester.pumpWidget(_host());
-      await _pumpIntoGreeting(tester);
-      expect(_pose(tester).lift, greaterThan(4));
+      await tester.pumpWidget(peekApp(isTicking: false));
+      await tester.pumpWidget(peekApp());
+      await pumpFrames(tester, _midEntrance);
+      expect(poseOf(tester).lift, greaterThan(4));
     });
 
     testWidgets('while the app is in the background', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_host());
-      await _pumpIntoGreeting(tester);
-      _setLifecycle(tester, <AppLifecycleState>[
+      await tester.pumpWidget(peekApp());
+      await pumpFrames(tester, _midEntrance);
+      setLifecycle(tester, <AppLifecycleState>[
         AppLifecycleState.inactive,
         AppLifecycleState.hidden,
       ]);
       addTearDown(
-        () => _setLifecycle(tester, <AppLifecycleState>[
+        () => setLifecycle(tester, <AppLifecycleState>[
           AppLifecycleState.inactive,
           AppLifecycleState.resumed,
         ]),
       );
       expect(
-        (_pose(tester), tester.binding.transientCallbackCount),
-        (PeekPose.rest, 0),
+        (poseOf(tester), tester.binding.transientCallbackCount),
+        (PeekPose.hidden, 0),
       );
     });
 
     testWidgets('until the app returns to the foreground', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(_host());
-      _setLifecycle(tester, <AppLifecycleState>[
+      await tester.pumpWidget(peekApp());
+      setLifecycle(tester, <AppLifecycleState>[
         AppLifecycleState.inactive,
         AppLifecycleState.hidden,
         AppLifecycleState.inactive,
         AppLifecycleState.resumed,
       ]);
-      await _pumpIntoGreeting(tester);
-      expect(_pose(tester).lift, greaterThan(4));
+      await pumpFrames(tester, _midEntrance);
+      expect(poseOf(tester).lift, greaterThan(4));
     });
   });
 
   testWidgets('removing it mid-move leaves no ticker behind', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(_host());
-    await _pumpIntoGreeting(tester);
+    await tester.pumpWidget(peekApp());
+    await pumpFrames(tester, _midEntrance);
     await tester.pumpWidget(const SizedBox());
     expect(tester.binding.transientCallbackCount, 0);
   });
@@ -327,7 +244,7 @@ void main() {
       ValueListenableBuilder<bool>(
         valueListenable: isShown,
         builder: (_, bool shown, _) => shown
-            ? _host(onPressed: () => isShown.value = false)
+            ? peekApp(onPressed: () => isShown.value = false)
             : const SizedBox(),
       ),
     );
@@ -338,7 +255,7 @@ void main() {
 
   group('semantics', () {
     testWidgets('is a labelled, tappable button', (WidgetTester tester) async {
-      await tester.pumpWidget(_host(semanticLabel: 'Ask for a court'));
+      await tester.pumpWidget(peekApp(semanticLabel: 'Ask for a court'));
       expect(
         tester.getSemantics(find.byType(VoqalPeekButton)),
         matchesSemantics(
@@ -350,13 +267,13 @@ void main() {
     });
 
     testWidgets('has a default label', (WidgetTester tester) async {
-      await tester.pumpWidget(_host());
+      await tester.pumpWidget(peekApp());
       expect(find.bySemanticsLabel('Assistant'), findsOneWidget);
     });
 
     testWidgets('a screen reader can press it', (WidgetTester tester) async {
       int pressCount = 0;
-      await tester.pumpWidget(_host(onPressed: () => pressCount++));
+      await tester.pumpWidget(peekApp(onPressed: () => pressCount++));
       tester.semantics.tap(find.semantics.byLabel('Assistant'));
       await tester.pumpAndSettle();
       expect(pressCount, 1);

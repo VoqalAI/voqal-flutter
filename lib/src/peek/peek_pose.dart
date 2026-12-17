@@ -12,10 +12,14 @@ class PeekPose {
     this.gaze = Offset.zero,
     this.eyeOpenness = 1,
     this.eyeWidening = 0,
+    this.scale = 1,
   });
 
   /// The still icon: low behind the racket, eyes just above its edge.
   static const PeekPose rest = PeekPose();
+
+  /// Out of sight behind the racket, before the entrance.
+  static const PeekPose hidden = PeekPose(lift: -42, eyeWidening: 1);
 
   /// Mid-blink.
   static const PeekPose eyesClosed = PeekPose(eyeOpenness: 0);
@@ -63,6 +67,9 @@ class PeekPose {
   /// 0 is the resting eye size, 1 is wide open.
   final double eyeWidening;
 
+  /// The size of the whole drawing; only the entrance changes it.
+  final double scale;
+
   /// This pose with some fields replaced.
   PeekPose copyWith({
     double? lift,
@@ -72,6 +79,7 @@ class PeekPose {
     Offset? gaze,
     double? eyeOpenness,
     double? eyeWidening,
+    double? scale,
   }) => PeekPose(
     lift: lift ?? this.lift,
     lean: lean ?? this.lean,
@@ -80,6 +88,7 @@ class PeekPose {
     gaze: gaze ?? this.gaze,
     eyeOpenness: eyeOpenness ?? this.eyeOpenness,
     eyeWidening: eyeWidening ?? this.eyeWidening,
+    scale: scale ?? this.scale,
   );
 
   /// The pose [progress] (0 to 1) of the way from [from] to [to].
@@ -95,6 +104,7 @@ class PeekPose {
       gaze: Offset.lerp(from.gaze, to.gaze, progress)!,
       eyeOpenness: blend(from.eyeOpenness, to.eyeOpenness),
       eyeWidening: blend(from.eyeWidening, to.eyeWidening),
+      scale: blend(from.scale, to.scale),
     );
   }
 
@@ -107,15 +117,24 @@ class PeekPose {
       other.stretch == stretch &&
       other.gaze == gaze &&
       other.eyeOpenness == eyeOpenness &&
-      other.eyeWidening == eyeWidening;
+      other.eyeWidening == eyeWidening &&
+      other.scale == scale;
 
   @override
-  int get hashCode =>
-      Object.hash(lift, lean, tilt, stretch, gaze, eyeOpenness, eyeWidening);
+  int get hashCode => Object.hash(
+    lift,
+    lean,
+    tilt,
+    stretch,
+    gaze,
+    eyeOpenness,
+    eyeWidening,
+    scale,
+  );
 
   @override
   String toString() =>
       'PeekPose(lift: $lift, lean: $lean, tilt: $tilt, stretch: $stretch, '
       'gaze: $gaze, '
-      'eyeOpenness: $eyeOpenness, eyeWidening: $eyeWidening)';
+      'eyeOpenness: $eyeOpenness, eyeWidening: $eyeWidening, scale: $scale)';
 }

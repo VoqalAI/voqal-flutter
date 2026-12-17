@@ -13,6 +13,7 @@ enum PeekMoveKind {
   hop,
   rise,
   greet,
+  entrance,
   duck,
   open,
   settle,
@@ -127,7 +128,33 @@ class PeekMove {
     ]);
   }
 
-  /// Says hello when the button appears: pops up, blinks twice, drops back.
+  /// Makes an entrance from [PeekPose.hidden], to be noticed from the corner of
+  /// the eye: shoots up with eyes wide, looks both ways, blinks twice and drops
+  /// to rest. The whole button gives a small pop at the start.
+  factory PeekMove.entrance() {
+    final PeekPose left = _wideLookingAt(const Offset(-8, 0));
+    final PeekPose right = _wideLookingAt(const Offset(8, 0));
+    return PeekMove._(PeekMoveKind.entrance, <_Step>[
+      _Step(70, PeekPose.hidden.copyWith(scale: 0.93)),
+      _Step(
+        170,
+        PeekPose.wide.copyWith(lift: 12, lean: 2, stretch: 0.05, scale: 1.12),
+      ),
+      const _Step(120, PeekPose.wide, Curves.easeInOut),
+      const _Step(80, PeekPose.wide),
+      ..._dartSteps(left),
+      _Step(120, left),
+      ..._dartSteps(right),
+      _Step(140, right),
+      const _Step(80, PeekPose.wide),
+      ..._blinkSteps(PeekPose.wide),
+      const _Step(60, PeekPose.wide),
+      ..._blinkSteps(PeekPose.wide),
+      ..._dropSteps,
+    ]);
+  }
+
+  /// A small hello when the user comes back: pops up, blinks twice, drops back.
   factory PeekMove.greet() => PeekMove._(PeekMoveKind.greet, <_Step>[
     ..._popSteps,
     const _Step(160, PeekPose.risen),
@@ -182,6 +209,9 @@ class PeekMove {
 
   static PeekPose _lookingAt(Offset gaze) =>
       PeekPose(gaze: gaze, lean: gaze.dx.sign * _glanceLean);
+
+  static PeekPose _wideLookingAt(Offset gaze) =>
+      _lookingAt(gaze).copyWith(lift: PeekPose.wide.lift, eyeWidening: 1);
 
   static List<_Step> _dartSteps(PeekPose looking) => <_Step>[
     _Step(

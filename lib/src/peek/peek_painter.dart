@@ -62,6 +62,9 @@ class PeekPainter extends CustomPainter {
     canvas
       ..save()
       ..scale(size.width / _drawingSize, size.height / _drawingSize)
+      ..translate(_centre.dx, _centre.dy)
+      ..scale(pose.value.scale)
+      ..translate(-_centre.dx, -_centre.dy)
       ..drawCircle(_centre, _drawingSize / 2, _blue)
       ..save()
       ..clipPath(_insideRim);
