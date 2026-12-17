@@ -128,31 +128,24 @@ class PeekMove {
     ]);
   }
 
-  /// Makes an entrance from [PeekPose.hidden], to be noticed from the corner of
-  /// the eye: shoots up with eyes wide, looks both ways, blinks twice and drops
-  /// to rest. The whole button gives a small pop at the start.
-  factory PeekMove.entrance() {
-    final PeekPose left = _wideLookingAt(const Offset(-8, 0));
-    final PeekPose right = _wideLookingAt(const Offset(8, 0));
-    return PeekMove._(PeekMoveKind.entrance, <_Step>[
-      _Step(70, PeekPose.hidden.copyWith(scale: 0.93)),
-      _Step(
-        170,
-        PeekPose.wide.copyWith(lift: 12, lean: 2, stretch: 0.05, scale: 1.12),
-      ),
-      const _Step(120, PeekPose.wide, Curves.easeInOut),
-      const _Step(80, PeekPose.wide),
-      ..._dartSteps(left),
-      _Step(120, left),
-      ..._dartSteps(right),
-      _Step(140, right),
-      const _Step(80, PeekPose.wide),
-      ..._blinkSteps(PeekPose.wide),
-      const _Step(60, PeekPose.wide),
-      ..._blinkSteps(PeekPose.wide),
-      ..._dropSteps,
-    ]);
-  }
+  /// The opening of the app: an excited hello from [PeekPose.hidden].
+  ///
+  /// A big leap, a squashy landing, a look both ways, a second jump, a wiggle,
+  /// a double blink and a last small hop. Heights and speeds differ throughout,
+  /// so it reads as excitement and not as bouncing.
+  factory PeekMove.entrance() => PeekMove._(PeekMoveKind.entrance, <_Step>[
+    _entranceCrouch,
+    ..._leapSteps,
+    ..._perkedLookSteps,
+    ..._secondJumpSteps,
+    ..._wiggleSteps,
+    ..._blinkSteps(_perked),
+    const _Step(55, _perked),
+    ..._blinkSteps(_perked),
+    ..._dartSteps(_eagerLookUp),
+    _Step(130, _eagerLookUp),
+    ..._lastHopSteps,
+  ]);
 
   /// A small hello when the user comes back: pops up, blinks twice, drops back.
   factory PeekMove.greet() => PeekMove._(PeekMoveKind.greet, <_Step>[
@@ -207,11 +200,143 @@ class PeekMove {
     _Step(100, PeekPose.rest),
   ];
 
+  /// How long the entrance crouches before the leap.
+  static Duration get entranceCrouch =>
+      Duration(milliseconds: _entranceCrouch.milliseconds);
+
+  static const _Step _entranceCrouch = _Step(
+    70,
+    PeekPose(lift: -42, eyeWidening: 1, scale: 0.9),
+  );
+
+  /// How Peek holds itself between the entrance's jumps: up and wide awake.
+  static const PeekPose _perked = PeekPose(lift: 4, eyeWidening: 0.6);
+
+  /// A last look up at the page before the final hop.
+  static final PeekPose _eagerLookUp = _lookingAt(
+    const Offset(-4, -6),
+  ).copyWith(lift: 7, eyeWidening: 0.9);
+
+  static const List<_Step> _leapSteps = <_Step>[
+    _Step(
+      190,
+      PeekPose(
+        lift: 12.5,
+        lean: 2,
+        stretch: 0.05,
+        eyeWidening: 1,
+        scale: 1.14,
+        jump: 14,
+      ),
+    ),
+    // The hang: still drifting, so it floats instead of freezing.
+    _Step(
+      150,
+      PeekPose(
+        lift: 12,
+        lean: 2.5,
+        tilt: 0.1,
+        eyeWidening: 1,
+        scale: 1.12,
+        jump: 15,
+      ),
+      Curves.easeOut,
+    ),
+    _Step(
+      130,
+      PeekPose(
+        lift: -4,
+        stretch: -0.1,
+        eyeOpenness: 0.75,
+        scale: 0.96,
+        jump: -2,
+      ),
+      Curves.easeInCubic,
+    ),
+    _Step(
+      115,
+      PeekPose(lift: 5.5, stretch: 0.03, eyeWidening: 0.7, scale: 1.02),
+    ),
+  ];
+
+  static final List<_Step> _perkedLookSteps = <_Step>[
+    for (final (double gaze, int hold) in const <(double, int)>[
+      (-8, 120),
+      (8, 90),
+    ]) ...<_Step>[
+      _Step(
+        70,
+        _perked.copyWith(
+          gaze: Offset(gaze * _dartOvershoot, 0),
+          lean: gaze.sign * 1.5,
+        ),
+      ),
+      _Step(60, _perked.copyWith(gaze: Offset(gaze, 0), lean: gaze.sign * 3)),
+      _Step(hold, _perked.copyWith(gaze: Offset(gaze, 0), lean: gaze.sign * 3)),
+    ],
+  ];
+
+  static const List<_Step> _secondJumpSteps = <_Step>[
+    _Step(75, PeekPose(lift: -4, stretch: -0.08, scale: 0.97)),
+    _Step(
+      135,
+      PeekPose(
+        lift: 10,
+        lean: -1,
+        tilt: -0.22,
+        stretch: 0.05,
+        eyeWidening: 0.9,
+        scale: 1.08,
+        jump: 9,
+      ),
+    ),
+    _Step(
+      65,
+      PeekPose(
+        lift: 9.5,
+        lean: -1,
+        tilt: -0.28,
+        eyeWidening: 0.9,
+        scale: 1.07,
+        jump: 9.5,
+      ),
+      Curves.easeOut,
+    ),
+    _Step(
+      105,
+      PeekPose(lift: -3, stretch: -0.08, eyeOpenness: 0.85, scale: 0.98),
+      Curves.easeInCubic,
+    ),
+    _Step(90, PeekPose(lift: 5, stretch: 0.02, eyeWidening: 0.6)),
+  ];
+
+  static final List<_Step> _wiggleSteps = <_Step>[
+    for (final (int length, double tilt) in const <(int, double)>[
+      (115, 0.36),
+      (145, -0.34),
+      (125, 0.26),
+      (105, -0.14),
+      (80, 0),
+    ])
+      _Step(
+        length,
+        _perked.copyWith(tilt: tilt, lean: tilt * 9),
+        Curves.easeInOut,
+      ),
+  ];
+
+  static const List<_Step> _lastHopSteps = <_Step>[
+    _Step(60, PeekPose(lift: -2, stretch: -0.05)),
+    _Step(
+      105,
+      PeekPose(lift: 7, stretch: 0.04, eyeWidening: 0.5, scale: 1.03, jump: 5),
+    ),
+    _Step(90, PeekPose(lift: -1.5, stretch: -0.05), Curves.easeInCubic),
+    _Step(110, PeekPose.rest),
+  ];
+
   static PeekPose _lookingAt(Offset gaze) =>
       PeekPose(gaze: gaze, lean: gaze.dx.sign * _glanceLean);
-
-  static PeekPose _wideLookingAt(Offset gaze) =>
-      _lookingAt(gaze).copyWith(lift: PeekPose.wide.lift, eyeWidening: 1);
 
   static List<_Step> _dartSteps(PeekPose looking) => <_Step>[
     _Step(

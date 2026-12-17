@@ -13,6 +13,7 @@ class PeekPose {
     this.eyeOpenness = 1,
     this.eyeWidening = 0,
     this.scale = 1,
+    this.jump = 0,
   });
 
   /// The still icon: low behind the racket, eyes just above its edge.
@@ -70,6 +71,9 @@ class PeekPose {
   /// The size of the whole drawing; only the entrance changes it.
   final double scale;
 
+  /// How far the whole drawing is off the ground, above its shadow.
+  final double jump;
+
   /// This pose with some fields replaced.
   PeekPose copyWith({
     double? lift,
@@ -80,6 +84,7 @@ class PeekPose {
     double? eyeOpenness,
     double? eyeWidening,
     double? scale,
+    double? jump,
   }) => PeekPose(
     lift: lift ?? this.lift,
     lean: lean ?? this.lean,
@@ -89,6 +94,7 @@ class PeekPose {
     eyeOpenness: eyeOpenness ?? this.eyeOpenness,
     eyeWidening: eyeWidening ?? this.eyeWidening,
     scale: scale ?? this.scale,
+    jump: jump ?? this.jump,
   );
 
   /// The pose [progress] (0 to 1) of the way from [from] to [to].
@@ -105,6 +111,7 @@ class PeekPose {
       eyeOpenness: blend(from.eyeOpenness, to.eyeOpenness),
       eyeWidening: blend(from.eyeWidening, to.eyeWidening),
       scale: blend(from.scale, to.scale),
+      jump: blend(from.jump, to.jump),
     );
   }
 
@@ -118,7 +125,8 @@ class PeekPose {
       other.gaze == gaze &&
       other.eyeOpenness == eyeOpenness &&
       other.eyeWidening == eyeWidening &&
-      other.scale == scale;
+      other.scale == scale &&
+      other.jump == jump;
 
   @override
   int get hashCode => Object.hash(
@@ -130,11 +138,12 @@ class PeekPose {
     eyeOpenness,
     eyeWidening,
     scale,
+    jump,
   );
 
   @override
   String toString() =>
       'PeekPose(lift: $lift, lean: $lean, tilt: $tilt, stretch: $stretch, '
       'gaze: $gaze, '
-      'eyeOpenness: $eyeOpenness, eyeWidening: $eyeWidening, scale: $scale)';
+      'eyeOpenness: $eyeOpenness, eyeWidening: $eyeWidening, scale: $scale, jump: $jump)';
 }

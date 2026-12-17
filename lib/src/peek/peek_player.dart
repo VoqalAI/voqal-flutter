@@ -34,8 +34,10 @@ class PeekPlayer {
     required TickerProvider vsync,
     required Random random,
     required DateTime Function() now,
+    required double Function() measureScale,
   }) : _schedule = PeekSchedule(random),
-       _now = now {
+       _now = now,
+       _measureScale = measureScale {
     _ticker = vsync.createTicker(_onTick);
   }
 
@@ -51,11 +53,18 @@ class PeekPlayer {
   /// app launches delays it but never skips it.
   static const Duration _longestEntranceStep = Duration(milliseconds: 34);
 
+  /// The longest the leap waits for the button to reach its full size.
+  static const Duration _longestGrowth = Duration(milliseconds: 400);
+
+  /// A size change smaller than this in one frame counts as none.
+  static const double _steadyScale = 0.001;
+
   /// What to draw.
   final ValueNotifier<PeekPose> pose = ValueNotifier<PeekPose>(PeekPose.hidden);
 
   final PeekSchedule _schedule;
   final DateTime Function() _now;
+  final double Function() _measureScale;
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
   Timer? _pause;
@@ -68,6 +77,8 @@ class PeekPlayer {
   bool _needsEntrance = true;
   bool _isAlive = false;
   bool _isHeld = false;
+  Duration _growthWaited = Duration.zero;
+  double? _lastScale;
   DateTime? _pressedAt;
   DateTime? _leftAt;
 
@@ -135,6 +146,8 @@ class PeekPlayer {
   void _appear() {
     _isAlive = true;
     pose.value = _startPose;
+    _growthWaited = Duration.zero;
+    _lastScale = null;
     _play(_needsEntrance ? PeekMove.entrance() : PeekMove.greet());
   }
 
@@ -168,10 +181,29 @@ class PeekPlayer {
       // Frames are drawn but not shown while a splash screen holds them back.
       if (!RendererBinding.instance.sendFramesToEngine) return;
       if (step > _longestEntranceStep) step = _longestEntranceStep;
+      _advanceEntrance(step);
+    } else {
+      _moveElapsed += step;
     }
-    _moveElapsed += step;
     pose.value = _move.poseAt(_moveStart, _moveElapsed);
     if (_moveElapsed >= _move.duration) _finishMove();
+  }
+
+  /// Stays crouched while the app is still growing the button, as a Scaffold
+  /// does with a floating action button added late: a leap nobody can see yet
+  /// would be wasted.
+  void _advanceEntrance(Duration step) {
+    _moveElapsed += step;
+    if (_moveElapsed - step > PeekMove.entranceCrouch) return;
+    final double scale = _measureScale();
+    final double? lastScale = _lastScale;
+    final bool isGrowing =
+        lastScale != null && (scale - lastScale).abs() > _steadyScale;
+    _lastScale = scale;
+    if (_moveElapsed <= PeekMove.entranceCrouch) return;
+    if (!isGrowing || _growthWaited >= _longestGrowth) return;
+    _growthWaited += step;
+    _moveElapsed = PeekMove.entranceCrouch;
   }
 
   void _finishMove() {

@@ -123,8 +123,8 @@ See `example/` for a runnable app (Rabbit tenant, production engine).
 ### An animated button (optional)
 
 `VoqalPeekButton` is a padel ball that peeks over a racket. As soon as it is on
-screen it shoots up and looks around to be noticed, then every second or two it blinks, looks
-around, tilts its head or pops up for a better look. When pressed it ducks and pops up with its eyes wide. It opens nothing by itself, so call `present()`:
+screen it says hello with about three seconds of jumping and looking around, then every second
+or two it blinks, glances, tilts its head or pops up for a better look. When pressed it ducks and pops up with its eyes wide. It opens nothing by itself, so call `present()`:
 
 ```dart
 Scaffold(

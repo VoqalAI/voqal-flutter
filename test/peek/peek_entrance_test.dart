@@ -1,9 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voqal_flutter/src/peek/peek_move.dart';
 import 'package:voqal_flutter/src/peek/peek_player.dart';
 import 'package:voqal_flutter/src/peek/peek_pose.dart';
+
+import 'package:voqal_flutter/voqal_flutter.dart';
 
 import 'peek_test_app.dart';
 
@@ -38,24 +42,61 @@ void main() {
   }
 
   group('the entrance', () {
-    test('takes between 1.2 and 1.8 seconds', () {
+    final PeekMove entrance = PeekMove.entrance();
+    final List<PeekPose> poses = <PeekPose>[
+      for (int ms = 0; ms <= entrance.duration.inMilliseconds; ms += 5)
+        entrance.poseAt(PeekPose.hidden, Duration(milliseconds: ms)),
+    ];
+
+    test('takes 3 to 4 seconds', () {
+      expect(entrance.duration.inMilliseconds, inInclusiveRange(3000, 4000));
+    });
+
+    test('leaps clear of the usual height within 300 ms', () {
+      final PeekPose top = entrance.poseAt(
+        PeekPose.hidden,
+        const Duration(milliseconds: 300),
+      );
+      expect(top.lift > PeekPose.wide.lift && top.jump > 12, isTrue);
+    });
+
+    test('jumps three times, each lower than the one before', () {
+      final List<double> peaks = <double>[
+        for (int i = 1; i < poses.length - 1; i++)
+          if (poses[i].jump > 2 &&
+              poses[i].jump > poses[i - 1].jump &&
+              poses[i].jump >= poses[i + 1].jump)
+            poses[i].jump,
+      ];
       expect(
-        PeekMove.entrance().duration.inMilliseconds,
-        inInclusiveRange(1200, 1800),
+        peaks.length == 3 && peaks[0] > peaks[1] && peaks[1] > peaks[2],
+        isTrue,
+        reason: '$peaks',
       );
     });
 
-    test('is well above the racket within a third of a second', () {
-      expect(
-        PeekMove.entrance()
-            .poseAt(PeekPose.hidden, const Duration(milliseconds: 300))
-            .lift,
-        _isShootingUp,
+    test('is never still for more than 200 ms', () {
+      int longestMs = 0;
+      int stillMs = 0;
+      for (int i = 1; i < poses.length; i++) {
+        stillMs = poses[i] == poses[i - 1] ? stillMs + 5 : 0;
+        longestMs = max(longestMs, stillMs);
+      }
+      expect(longestMs, lessThanOrEqualTo(200));
+    });
+
+    test('never pushes the ball into the rim, where it would be cut off', () {
+      const Offset centre = Offset(50, 50);
+      double reach(PeekPose pose) =>
+          (Offset(45 + pose.lean, 48 - pose.lift) - centre).distance +
+          30 * (1 + pose.stretch.abs());
+      final Iterable<PeekPose> inView = poses.where(
+        (PeekPose pose) => pose.lift > 0,
       );
+      expect(inView.map(reach).reduce(max), lessThan(48.5));
     });
 
     test('ends at rest', () {
-      final PeekMove entrance = PeekMove.entrance();
       expect(
         entrance.poseAt(PeekPose.hidden, entrance.duration),
         PeekPose.rest,
@@ -162,6 +203,125 @@ void main() {
       );
       await pumpFrames(tester, const Duration(milliseconds: 200));
       expect(poseOf(tester).lift, _isShootingUp);
+    });
+  });
+
+  group('after a splash the app draws itself', () {
+    const Duration splashTime = Duration(seconds: 3);
+    final Widget button = VoqalPeekButton(onPressed: () {});
+
+    /// How wide the button is on screen, as a share of its full size.
+    double drawnScale(WidgetTester tester) {
+      final RenderBox box = tester.renderObject(find.byType(VoqalPeekButton));
+      final Offset left = box.localToGlobal(Offset.zero);
+      final Offset right = box.localToGlobal(box.size.topRight(Offset.zero));
+      return (right - left).distance / box.size.width;
+    }
+
+    /// Runs frames until the ball is above its usual height.
+    Future<Duration> waitForLeap(WidgetTester tester) async {
+      Duration waited = Duration.zero;
+      while (poseOf(tester).jump < 12 && waited < const Duration(seconds: 2)) {
+        await tester.pump(oneFrame);
+        waited += oneFrame;
+      }
+      return waited;
+    }
+
+    testWidgets('the opening starts with the home page that replaces it', (
+      WidgetTester tester,
+    ) async {
+      final GlobalKey<NavigatorState> navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(navigatorKey: navigator, home: const Text('Splash')),
+      );
+      await pumpFrames(tester, splashTime);
+      navigator.currentState!.pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(floatingActionButton: button),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(poseOf(tester).jump, 0);
+      await tester.pump(oneFrame);
+      expect(poseOf(tester), isNot(PeekPose.hidden));
+      expect(
+        await waitForLeap(tester),
+        lessThan(const Duration(milliseconds: 700)),
+      );
+    });
+
+    Future<void> showButtonLate(WidgetTester tester) async {
+      Widget home({required bool isReady}) => MaterialApp(
+        home: Scaffold(floatingActionButton: isReady ? button : null),
+      );
+      await tester.pumpWidget(home(isReady: false));
+      await pumpFrames(tester, splashTime);
+      await tester.pumpWidget(home(isReady: true));
+    }
+
+    testWidgets('the opening starts with a button that is added late', (
+      WidgetTester tester,
+    ) async {
+      await showButtonLate(tester);
+      expect(poseOf(tester), PeekPose.hidden);
+      await tester.pump(oneFrame);
+      expect(poseOf(tester), isNot(PeekPose.hidden));
+    });
+
+    testWidgets('Scaffold grows a late button from nothing', (
+      WidgetTester tester,
+    ) async {
+      await showButtonLate(tester);
+      await tester.pump(oneFrame * 3);
+      expect(drawnScale(tester), lessThan(0.5));
+      await pumpFrames(tester, const Duration(milliseconds: 400));
+    });
+
+    testWidgets('a late button reaches full size before the ball shows', (
+      WidgetTester tester,
+    ) async {
+      await showButtonLate(tester);
+      while (poseOf(tester).lift <= PeekPose.hidden.lift) {
+        await tester.pump(oneFrame);
+      }
+      expect(drawnScale(tester), moreOrLessEquals(1));
+    });
+
+    testWidgets('a late button leaps within half a second', (
+      WidgetTester tester,
+    ) async {
+      await showButtonLate(tester);
+      expect(
+        await waitForLeap(tester),
+        lessThan(const Duration(milliseconds: 500)),
+      );
+    });
+
+    testWidgets('a button that never stops growing still leaps', (
+      WidgetTester tester,
+    ) async {
+      double scale = 0.5;
+      late StateSetter grow;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: StatefulBuilder(
+            builder: (_, StateSetter setState) {
+              grow = setState;
+              return Center(
+                child: Transform.scale(scale: scale, child: button),
+              );
+            },
+          ),
+        ),
+      );
+      for (int i = 0; i < 60 && poseOf(tester).jump < 12; i++) {
+        grow(() => scale += 0.01);
+        await tester.pump(oneFrame);
+      }
+      expect(poseOf(tester).jump, greaterThan(12));
     });
   });
 

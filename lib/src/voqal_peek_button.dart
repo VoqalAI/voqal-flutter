@@ -83,6 +83,7 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
       vsync: this,
       random: widget._random ?? Random(),
       now: widget._now,
+      measureScale: _measureScale,
     );
     _painter = PeekPainter(_player.pose);
     WidgetsBinding.instance.addObserver(this);
@@ -109,6 +110,15 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
     WidgetsBinding.instance.removeObserver(this);
     _player.dispose();
     super.dispose();
+  }
+
+  /// How large the button is drawn, whatever its ancestors are doing to it.
+  double _measureScale() {
+    final RenderObject? button = context.findRenderObject();
+    if (button is! RenderBox || !button.attached || !button.hasSize) return 1;
+    final Offset start = button.localToGlobal(Offset.zero);
+    final Offset end = button.localToGlobal(button.size.topRight(Offset.zero));
+    return (end - start).distance / button.size.width;
   }
 
   PeekStage _findStage() {

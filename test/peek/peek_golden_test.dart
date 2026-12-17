@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:voqal_flutter/src/peek/peek_move.dart';
 import 'package:voqal_flutter/src/peek/peek_painter.dart';
 import 'package:voqal_flutter/src/peek/peek_pose.dart';
 import 'package:voqal_flutter/voqal_flutter.dart';
@@ -18,13 +19,15 @@ void main() {
     'curious': PeekPose.curious,
     'stretched': PeekPose(lift: 8.5, stretch: 0.05, eyeWidening: 0.7),
     'hidden': PeekPose.hidden,
-    'shooting_up': PeekPose(
-      lift: 12,
+    'leaping': PeekPose(
+      lift: 12.5,
       lean: 2,
       stretch: 0.05,
       eyeWidening: 1,
-      scale: 1.12,
+      scale: 1.14,
+      jump: 14,
     ),
+    'landing': PeekPose(lift: -4, stretch: -0.1, scale: 0.96, jump: -2),
     'ducked': PeekPose.ducked,
     'wide': PeekPose.wide,
   };
@@ -75,7 +78,7 @@ void main() {
           ),
         ),
       );
-      await pumpFrames(tester, const Duration(milliseconds: 1800));
+      await pumpFrames(tester, PeekMove.entrance().duration + oneFrame * 3);
       await expectLater(
         find.byKey(_frame),
         matchesGoldenFile('goldens/button.png'),
