@@ -1,3 +1,21 @@
+## 2.3.4
+
+Bundles native **iOS 2.3.4** + **Android 2.3.3**. A drop-in over 2.3.3: change `ref: 2.3.3`
+to `ref: 2.3.4`, run `flutter pub get` and rebuild. Nothing in the existing API changes. The
+SDK version header now reads `flutter-2.3.4/ios-2.3.4` or `flutter-2.3.4/android-2.3.3`.
+
+**`VoqalPeekButton` makes an entrance.** The moment the button is on screen, the ball shoots
+up and jumps for about three seconds, like a hello, instead of waiting first. It does so
+again when the user returns after a minute or more away. With reduced motion on, it stays a
+still icon.
+
+**Fixed on iOS 26:** the assistant opened as a smaller floating card, with gaps at the sides
+and bottom, when a native screen was already open over your app, or a native app had
+presented your Flutter screen. It now reaches the edges there too. Opened from your Flutter
+pages it looks the same as before.
+
+Android is unchanged.
+
 ## 2.3.3
 
 Bundles native **iOS 2.3.3** + **Android 2.3.3**. A drop-in over 2.3.2: change
