@@ -1,3 +1,36 @@
+## 2.3.3
+
+Bundles native **iOS 2.3.3** + **Android 2.3.3**. A drop-in over 2.3.2: change
+`ref: "2.3.2"` to `ref: "2.3.3"` and rebuild. No API changes, and your app has nothing to
+configure. The SDK version header now reads `flutter-2.3.3/ios-2.3.3` or
+`flutter-2.3.3/android-2.3.3`.
+
+**Android now has the same look as iOS.** 2.3.2 brought all of this to iOS only:
+
+* **Lists can show pictures.** When the assistant sends pictures with a list, each choice
+  becomes its own button with its photo or logo. A choice without a picture, or whose
+  picture can't be loaded, shows the standard picture your assistant is set up with, or a
+  plain tile with a photo symbol. Lists without pictures look as before.
+* **Bookings are confirmed on a ticket** with the place, time, deposit and total, and an
+  optional photo. Every other confirmation keeps its card, and the booking callbacks work
+  as before.
+* **Voice notes stop at 30 seconds** and are sent as usual; the last five seconds count
+  down, in English or Arabic.
+* **The label under the wave changes while the user waits** ("On it…", "Thinking…",
+  "Still on it…") instead of staying the same.
+* **Easier to read.** Small text has stronger contrast, long titles wrap to two lines, and
+  times and prices no longer break across lines. The user's words line up with the answer,
+  and a question is no longer written twice.
+* **Arabic cards read from the right**, following the conversation's direction.
+
+**Also fixed on Android:**
+
+* An answer that came without suggestions could fail instead of showing its cards.
+* In an Arabic line with two numbers, the digits of the second number could appear in the
+  wrong order.
+
+iOS is the same as in 2.3.2, renumbered so every Voqal SDK has one version.
+
 ## 2.3.2
 
 Bundles native **iOS 2.3.2** with **Android 2.3.1**. A drop-in over 2.3.1: change
