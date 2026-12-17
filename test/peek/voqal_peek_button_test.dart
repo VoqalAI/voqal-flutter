@@ -7,9 +7,10 @@ import 'package:voqal_flutter/voqal_flutter.dart';
 
 import 'scripted_random.dart';
 
-const Duration _midBlink = Duration(milliseconds: 60);
+/// Far enough into the greeting for the ball to be well above the racket.
+const Duration _midGreeting = Duration(milliseconds: 200);
 
-/// The button with the shortest pauses and only blinks, in an app-like frame.
+/// The button with the shortest pauses, in an app-like frame.
 Widget _host({
   VoidCallback? onPressed,
   double size = VoqalPeekButton.defaultSize,
@@ -43,10 +44,17 @@ PeekPose _pose(WidgetTester tester) {
   return (tester.widget<CustomPaint>(paint).painter! as PeekPainter).pose.value;
 }
 
-Future<void> _pumpIntoBlink(WidgetTester tester) async {
-  await tester.pump(PeekSchedule.shortestPause);
+Future<void> _pumpIntoGreeting(WidgetTester tester) async {
+  await tester.pump(PeekSchedule.greetingDelay);
   await tester.pump();
-  await tester.pump(_midBlink);
+  await tester.pump(_midGreeting);
+}
+
+/// Long enough for the next idle move to have started, were one allowed.
+Future<void> _pumpPastNextMove(WidgetTester tester) async {
+  await tester.pump(PeekSchedule.longestPause);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 40));
 }
 
 void _setLifecycle(WidgetTester tester, List<AppLifecycleState> states) =>
@@ -90,7 +98,27 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(milliseconds: 200));
-      await _pumpIntoBlink(tester);
+      await _pumpPastNextMove(tester);
+      expect(_pose(tester), PeekPose.ducked);
+      await gesture.up();
+    });
+
+    testWidgets('ducks at once inside a scrolling page', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: ListView(
+            children: <Widget>[_host(), const SizedBox(height: 2000)],
+          ),
+        ),
+      );
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.byType(VoqalPeekButton)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
       expect(_pose(tester), PeekPose.ducked);
       await gesture.up();
     });
@@ -123,26 +151,35 @@ void main() {
   });
 
   group('idle', () {
-    testWidgets('runs no ticker between moments', (WidgetTester tester) async {
-      await tester.pumpWidget(_host());
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.binding.transientCallbackCount, 0);
-    });
-
-    testWidgets('blinks after the pause', (WidgetTester tester) async {
-      await tester.pumpWidget(_host());
-      await _pumpIntoBlink(tester);
-      expect(_pose(tester).eyeOpenness, lessThan(0.5));
-    });
-
-    testWidgets('keeps going after the first moment', (
+    testWidgets('greets within half a second of appearing', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(_host());
-      await _pumpIntoBlink(tester);
+      await tester.pump(PeekSchedule.greetingDelay);
+      await tester.pump();
+      await tester.pump(
+        const Duration(milliseconds: 490) - PeekSchedule.greetingDelay,
+      );
+      expect(_pose(tester), isNot(PeekPose.rest));
+    });
+
+    testWidgets('runs no ticker between moments', (WidgetTester tester) async {
+      await tester.pumpWidget(_host());
+      await tester.pump(PeekSchedule.greetingDelay);
       await tester.pumpAndSettle();
-      await _pumpIntoBlink(tester);
-      expect(_pose(tester).eyeOpenness, lessThan(0.5));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        (_pose(tester), tester.binding.transientCallbackCount),
+        (PeekPose.rest, 0),
+      );
+    });
+
+    testWidgets('keeps going after the greeting', (WidgetTester tester) async {
+      await tester.pumpWidget(_host());
+      await tester.pump(PeekSchedule.greetingDelay);
+      await tester.pumpAndSettle();
+      await _pumpPastNextMove(tester);
+      expect(_pose(tester), isNot(PeekPose.rest));
     });
 
     testWidgets('does not repaint its neighbours', (WidgetTester tester) async {
@@ -153,7 +190,7 @@ void main() {
           child: _host(),
         ),
       );
-      await _pumpIntoBlink(tester);
+      await _pumpIntoGreeting(tester);
       await tester.pumpAndSettle();
       expect(neighbourPaintCount, 1);
     });
@@ -164,7 +201,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(_host(disableAnimations: true));
-      await _pumpIntoBlink(tester);
+      await _pumpIntoGreeting(tester);
       expect(
         (_pose(tester), tester.binding.transientCallbackCount),
         (PeekPose.rest, 0),
@@ -178,7 +215,7 @@ void main() {
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
       await tester.pumpWidget(_host());
-      await _pumpIntoBlink(tester);
+      await _pumpIntoGreeting(tester);
       expect(_pose(tester), PeekPose.rest);
     });
 
@@ -186,7 +223,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(_host());
-      await _pumpIntoBlink(tester);
+      await _pumpIntoGreeting(tester);
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(reduceMotion: true);
       addTearDown(
@@ -210,7 +247,7 @@ void main() {
 
     testWidgets('when TickerMode is off', (WidgetTester tester) async {
       await tester.pumpWidget(_host(isTicking: false));
-      await _pumpIntoBlink(tester);
+      await _pumpIntoGreeting(tester);
       expect(
         (_pose(tester), tester.binding.transientCallbackCount),
         (PeekPose.rest, 0),
@@ -221,7 +258,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(_host());
-      await _pumpIntoBlink(tester);
+      await _pumpIntoGreeting(tester);
       await tester.pumpWidget(_host(isTicking: false));
       expect(
         (_pose(tester), tester.binding.transientCallbackCount),
@@ -232,15 +269,15 @@ void main() {
     testWidgets('until TickerMode turns back on', (WidgetTester tester) async {
       await tester.pumpWidget(_host(isTicking: false));
       await tester.pumpWidget(_host());
-      await _pumpIntoBlink(tester);
-      expect(_pose(tester).eyeOpenness, lessThan(0.5));
+      await _pumpIntoGreeting(tester);
+      expect(_pose(tester).lift, greaterThan(4));
     });
 
     testWidgets('while the app is in the background', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(_host());
-      await _pumpIntoBlink(tester);
+      await _pumpIntoGreeting(tester);
       _setLifecycle(tester, <AppLifecycleState>[
         AppLifecycleState.inactive,
         AppLifecycleState.hidden,
@@ -267,8 +304,8 @@ void main() {
         AppLifecycleState.inactive,
         AppLifecycleState.resumed,
       ]);
-      await _pumpIntoBlink(tester);
-      expect(_pose(tester).eyeOpenness, lessThan(0.5));
+      await _pumpIntoGreeting(tester);
+      expect(_pose(tester).lift, greaterThan(4));
     });
   });
 
@@ -276,7 +313,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(_host());
-    await _pumpIntoBlink(tester);
+    await _pumpIntoGreeting(tester);
     await tester.pumpWidget(const SizedBox());
     expect(tester.binding.transientCallbackCount, 0);
   });

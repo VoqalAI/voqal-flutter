@@ -14,6 +14,8 @@ void main() {
     'eyes_closed': PeekPose.eyesClosed,
     'glance': PeekPose(gaze: Offset(6, -7)),
     'risen': PeekPose.risen,
+    'curious': PeekPose.curious,
+    'stretched': PeekPose(lift: 8.5, stretch: 0.05, eyeWidening: 0.7),
     'ducked': PeekPose.ducked,
     'wide': PeekPose.wide,
   };

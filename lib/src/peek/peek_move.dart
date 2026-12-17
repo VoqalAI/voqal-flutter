@@ -3,11 +3,24 @@ import 'package:flutter/animation.dart';
 import 'peek_pose.dart';
 
 /// What a [PeekMove] does.
-enum PeekMoveKind { blink, glance, rise, duck, open, settle }
+enum PeekMoveKind {
+  blink,
+  doubleBlink,
+  glance,
+  lookAround,
+  lookUp,
+  tilt,
+  hop,
+  rise,
+  greet,
+  duck,
+  open,
+  settle,
+}
 
 /// One step of a move: reach [pose] in [milliseconds], easing with [curve].
 class _Step {
-  const _Step(this.milliseconds, this.pose, [this.curve = Curves.easeInOut]);
+  const _Step(this.milliseconds, this.pose, [this.curve = Curves.easeOutCubic]);
 
   final int milliseconds;
   final PeekPose pose;
@@ -16,8 +29,8 @@ class _Step {
 
 /// A short, finite movement, sampled by elapsed time with [poseAt].
 ///
-/// The eyes lead and the ball follows, which is what makes a glance read as
-/// looking instead of sliding.
+/// Moves start fast, pass their target a little and settle once. The eyes lead
+/// and the ball follows, so a glance reads as looking instead of sliding.
 class PeekMove {
   PeekMove._(this.kind, this._steps)
     : duration = Duration(
@@ -27,80 +40,169 @@ class PeekMove {
         ),
       );
 
-  /// Closes the eyes quickly and opens them a little slower.
-  factory PeekMove.blink({bool isDouble = false}) =>
-      PeekMove._(PeekMoveKind.blink, <_Step>[
+  /// Blinks once.
+  factory PeekMove.blink() =>
+      PeekMove._(PeekMoveKind.blink, _blinkSteps(PeekPose.rest));
+
+  /// Blinks twice, quickly.
+  factory PeekMove.doubleBlink() =>
+      PeekMove._(PeekMoveKind.doubleBlink, <_Step>[
         ..._blinkSteps(PeekPose.rest),
-        if (isDouble) ...<_Step>[
-          const _Step(90, PeekPose.rest),
-          ..._blinkSteps(PeekPose.rest),
-        ],
+        const _Step(60, PeekPose.rest),
+        ..._blinkSteps(PeekPose.rest),
       ]);
 
-  /// Looks towards [gaze], holds it for [holdMilliseconds], then looks back.
+  /// Darts the eyes towards [gaze], holds them there, then darts back.
   factory PeekMove.glance(Offset gaze, {required int holdMilliseconds}) {
-    final double lean = gaze.dx.sign * _glanceLean;
-    final PeekPose looking = PeekPose(gaze: gaze, lean: lean);
+    final PeekPose looking = _lookingAt(gaze);
     return PeekMove._(PeekMoveKind.glance, <_Step>[
-      _Step(140, looking.copyWith(lean: lean * 0.3), Curves.easeOutCubic),
-      _Step(260, looking, Curves.easeOutCubic),
+      ..._dartSteps(looking),
       _Step(holdMilliseconds, looking),
-      _Step(180, PeekPose(lean: lean * 0.6), Curves.easeInOutCubic),
-      const _Step(300, PeekPose.rest, Curves.easeOutCubic),
+      ..._returnSteps(looking),
     ]);
   }
 
-  /// Rises over the racket, looks towards [gaze], blinks and sinks back.
+  /// A quick look to both sides, starting towards [gaze].
+  factory PeekMove.lookAround(Offset gaze) {
+    final PeekPose first = _lookingAt(gaze);
+    final PeekPose second = _lookingAt(-gaze);
+    return PeekMove._(PeekMoveKind.lookAround, <_Step>[
+      ..._dartSteps(first),
+      _Step(170, first),
+      ..._dartSteps(second),
+      _Step(230, second),
+      ..._returnSteps(second),
+    ]);
+  }
+
+  /// Looks up towards [gaze], at what is on the screen, stretching a little.
+  factory PeekMove.lookUp(Offset gaze, {required int holdMilliseconds}) {
+    final PeekPose looking = _lookingAt(
+      gaze,
+    ).copyWith(lift: 3.5, eyeWidening: 0.4);
+    return PeekMove._(PeekMoveKind.lookUp, <_Step>[
+      ..._dartSteps(looking),
+      _Step(holdMilliseconds, looking),
+      ..._returnSteps(looking),
+    ]);
+  }
+
+  /// Puts its head on one side, curious: 1 is to the right, -1 to the left.
+  factory PeekMove.tilt(int side, {required int holdMilliseconds}) {
+    final PeekPose curious = PeekPose.curious.copyWith(
+      lean: PeekPose.curious.lean * side,
+      tilt: PeekPose.curious.tilt * side,
+    );
+    return PeekMove._(PeekMoveKind.tilt, <_Step>[
+      _Step(130, curious.copyWith(tilt: curious.tilt * 1.25)),
+      _Step(100, curious, Curves.easeInOut),
+      _Step(holdMilliseconds, curious),
+      _Step(120, PeekPose(tilt: -0.04 * side)),
+      const _Step(90, PeekPose.rest, Curves.easeInOut),
+    ]);
+  }
+
+  /// One small hop.
+  factory PeekMove.hop() => PeekMove._(PeekMoveKind.hop, const <_Step>[
+    _crouchStep,
+    _Step(110, PeekPose(lift: 5.5, stretch: 0.04, eyeWidening: 0.3)),
+    _Step(95, PeekPose(lift: -1.5, stretch: -0.04), Curves.easeInCubic),
+    _Step(100, PeekPose.rest),
+  ]);
+
+  /// Pops up over the racket, looks towards [gaze], blinks and drops back.
   factory PeekMove.rise(Offset gaze, {required int holdMilliseconds}) {
     final PeekPose looking = PeekPose.risen.copyWith(
       gaze: gaze,
       lean: gaze.dx.sign * _glanceLean,
     );
     return PeekMove._(PeekMoveKind.rise, <_Step>[
-      const _Step(150, PeekPose(lift: -1.2)),
-      const _Step(480, PeekPose.risen, Curves.easeOutCubic),
-      const _Step(260, PeekPose.risen),
-      _Step(150, looking, Curves.easeOutCubic),
+      ..._popSteps,
+      const _Step(120, PeekPose.risen),
+      _Step(80, looking),
       _Step(holdMilliseconds, looking),
-      const _Step(170, PeekPose.risen, Curves.easeInOutCubic),
+      const _Step(80, PeekPose.risen),
       ..._blinkSteps(PeekPose.risen),
-      const _Step(600, PeekPose.rest, Curves.easeInOutCubic),
+      ..._dropSteps,
     ]);
   }
 
-  /// Ducks behind the racket while the button is held down.
-  factory PeekMove.duck() => PeekMove._(PeekMoveKind.duck, <_Step>[_duckStep]);
+  /// Says hello when the button appears: pops up, blinks twice, drops back.
+  factory PeekMove.greet() => PeekMove._(PeekMoveKind.greet, <_Step>[
+    ..._popSteps,
+    const _Step(160, PeekPose.risen),
+    ..._blinkSteps(PeekPose.risen),
+    const _Step(60, PeekPose.risen),
+    ..._blinkSteps(PeekPose.risen),
+    const _Step(140, PeekPose.risen),
+    ..._dropSteps,
+  ]);
 
-  /// Pops up with eyes wide as the assistant opens, then settles.
+  /// Ducks behind the racket while the button is held down.
+  factory PeekMove.duck() =>
+      PeekMove._(PeekMoveKind.duck, const <_Step>[_duckStep]);
+
+  /// Pops up with eyes wide, quickly enough to be seen before the assistant
+  /// covers it, then settles.
   ///
   /// [isAlreadyDucked] skips the duck after a long press, which has shown it.
   factory PeekMove.opening({bool isAlreadyDucked = false}) =>
       PeekMove._(PeekMoveKind.open, <_Step>[
         if (!isAlreadyDucked) _duckStep,
-        _Step(230, PeekPose.wide.copyWith(lift: 10.2), Curves.easeOutCubic),
-        const _Step(180, PeekPose.wide),
-        const _Step(800, PeekPose.wide),
+        _Step(120, PeekPose.wide.copyWith(lift: 11.5, stretch: 0.05)),
+        const _Step(90, PeekPose.wide, Curves.easeInOut),
+        const _Step(420, PeekPose.wide),
         ..._blinkSteps(PeekPose.wide),
-        const _Step(560, PeekPose.rest, Curves.easeInOutCubic),
+        ..._dropSteps,
       ]);
 
   /// Returns to rest from wherever the ball is, after a cancelled press.
-  factory PeekMove.settle() => PeekMove._(PeekMoveKind.settle, const <_Step>[
-    _Step(260, PeekPose.rest, Curves.easeOutCubic),
-  ]);
+  factory PeekMove.settle() =>
+      PeekMove._(PeekMoveKind.settle, const <_Step>[_Step(150, PeekPose.rest)]);
 
-  static const double _glanceLean = 1.8;
+  static const double _glanceLean = 2.6;
 
-  static const _Step _duckStep = _Step(
-    120,
-    PeekPose.ducked,
-    Curves.easeOutCubic,
+  /// How far a dart passes its target before settling on it.
+  static const double _dartOvershoot = 1.14;
+
+  static const _Step _crouchStep = _Step(
+    65,
+    PeekPose(lift: -2.2, stretch: -0.05),
   );
+  static const _Step _duckStep = _Step(60, PeekPose.ducked);
+  static const List<_Step> _popSteps = <_Step>[
+    _crouchStep,
+    _Step(125, PeekPose(lift: 8.5, stretch: 0.05, eyeWidening: 0.7)),
+    _Step(95, PeekPose.risen, Curves.easeInOut),
+  ];
+  static const List<_Step> _dropSteps = <_Step>[
+    _Step(150, PeekPose(lift: -1.5, stretch: -0.04), Curves.easeInCubic),
+    _Step(100, PeekPose.rest),
+  ];
+
+  static PeekPose _lookingAt(Offset gaze) =>
+      PeekPose(gaze: gaze, lean: gaze.dx.sign * _glanceLean);
+
+  static List<_Step> _dartSteps(PeekPose looking) => <_Step>[
+    _Step(
+      75,
+      looking.copyWith(
+        gaze: looking.gaze * _dartOvershoot,
+        lean: looking.lean * 0.5,
+      ),
+    ),
+    _Step(95, looking),
+  ];
+
+  static List<_Step> _returnSteps(PeekPose looking) => <_Step>[
+    _Step(75, PeekPose(gaze: looking.gaze * -0.1, lean: looking.lean * 0.4)),
+    const _Step(95, PeekPose.rest),
+  ];
 
   static List<_Step> _blinkSteps(PeekPose pose) => <_Step>[
-    _Step(70, pose.copyWith(eyeOpenness: 0), Curves.easeIn),
-    _Step(30, pose.copyWith(eyeOpenness: 0)),
-    _Step(130, pose, Curves.easeOut),
+    _Step(45, pose.copyWith(eyeOpenness: 0), Curves.easeIn),
+    _Step(20, pose.copyWith(eyeOpenness: 0)),
+    _Step(80, pose, Curves.easeOut),
   ];
 
   /// What this move does.

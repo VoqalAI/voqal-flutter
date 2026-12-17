@@ -74,16 +74,25 @@ class PeekPainter extends CustomPainter {
   }
 
   void _paintBall(Canvas canvas, PeekPose pose) {
-    final Offset ballShift = Offset(pose.lean, -pose.lift);
-    canvas.drawCircle(_ballCentre + ballShift, _ballRadius, _lime);
+    final double height = 1 + pose.stretch;
+    canvas
+      ..save()
+      ..translate(_ballCentre.dx + pose.lean, _ballCentre.dy - pose.lift)
+      ..rotate(pose.tilt)
+      ..scale(1 / height, height)
+      ..drawCircle(Offset.zero, _ballRadius, _lime);
+    _paintEyes(canvas, pose);
+    canvas.restore();
+  }
 
+  void _paintEyes(Canvas canvas, PeekPose pose) {
     final Size open = Size.lerp(_restingEye, _wideEye, pose.eyeWidening)!;
     final double height =
         _closedEyeHeight + (open.height - _closedEyeHeight) * pose.eyeOpenness;
     for (final Offset eye in _eyeCentres) {
       canvas.drawOval(
         Rect.fromCenter(
-          center: eye + ballShift + pose.gaze,
+          center: eye - _ballCentre + pose.gaze,
           width: open.width,
           height: height,
         ),

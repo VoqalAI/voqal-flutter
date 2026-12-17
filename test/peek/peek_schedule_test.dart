@@ -32,28 +32,78 @@ void main() {
     expect(delays.length, greaterThan(sampleCount ~/ 2));
   });
 
-  test('nextMove never plays two larger moves in a row', () {
-    final PeekSchedule schedule = PeekSchedule(Random(7));
-    final List<bool> isBlink = <bool>[
-      for (int i = 0; i < sampleCount; i++)
-        schedule.nextMove().kind == PeekMoveKind.blink,
+  List<PeekMoveKind> pickKinds(int seed) {
+    final PeekSchedule schedule = PeekSchedule(Random(seed));
+    return <PeekMoveKind>[
+      for (int i = 0; i < sampleCount; i++) schedule.nextMove().kind,
     ];
-    final bool hasBusyPair = <int>[
-      for (int i = 1; i < sampleCount; i++) i,
-    ].any((int i) => !isBlink[i] && !isBlink[i - 1]);
-    expect(hasBusyPair, isFalse);
+  }
+
+  test('nextMove never plays the same move twice in a row', () {
+    final List<PeekMoveKind> kinds = pickKinds(7);
+    expect(
+      <int>[
+        for (int i = 1; i < sampleCount; i++) i,
+      ].any((int i) => kinds[i] == kinds[i - 1]),
+      isFalse,
+    );
+  });
+
+  test('nextMove keeps jumps apart, so it never looks like bouncing', () {
+    final List<PeekMoveKind> kinds = pickKinds(7);
+    final List<int> jumps = <int>[
+      for (int i = 0; i < sampleCount; i++)
+        if (kinds[i] == PeekMoveKind.hop || kinds[i] == PeekMoveKind.rise) i,
+    ];
+    final Iterable<int> gaps = <int>[
+      for (int i = 1; i < jumps.length; i++) jumps[i] - jumps[i - 1],
+    ];
+    expect(gaps.reduce(min), greaterThan(PeekSchedule.movesBetweenJumps));
   });
 
   test('nextMove eventually plays every idle kind', () {
-    final PeekSchedule schedule = PeekSchedule(Random(7));
-    final Set<PeekMoveKind> kinds = <PeekMoveKind>{
-      for (int i = 0; i < sampleCount; i++) schedule.nextMove().kind,
-    };
-    expect(kinds, <PeekMoveKind>{
+    expect(pickKinds(7).toSet(), <PeekMoveKind>{
       PeekMoveKind.blink,
+      PeekMoveKind.doubleBlink,
       PeekMoveKind.glance,
+      PeekMoveKind.lookAround,
+      PeekMoveKind.lookUp,
+      PeekMoveKind.tilt,
+      PeekMoveKind.hop,
       PeekMoveKind.rise,
     });
+  });
+
+  test('a blink takes 120 to 160 ms', () {
+    expect(
+      PeekMove.blink().duration.inMilliseconds,
+      inInclusiveRange(120, 160),
+    );
+  });
+
+  test('every idle move is over in under two seconds', () {
+    final PeekSchedule schedule = PeekSchedule(Random(5));
+    expect(
+      <Duration>[
+        for (int i = 0; i < sampleCount; i++) schedule.nextMove().duration,
+      ].every((Duration length) => length < const Duration(seconds: 2)),
+      isTrue,
+    );
+  });
+
+  test('greeting ends back at rest', () {
+    final PeekMove greeting = PeekMove.greet();
+    expect(greeting.poseAt(PeekPose.rest, greeting.duration), PeekPose.rest);
+  });
+
+  test('opening is fully up with wide eyes within 300 ms of a quick tap', () {
+    expect(
+      PeekMove.opening().poseAt(
+        PeekPose.rest,
+        const Duration(milliseconds: 300),
+      ),
+      PeekPose.wide,
+    );
   });
 
   test('the same seed gives the same sequence', () {

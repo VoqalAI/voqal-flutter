@@ -8,8 +8,8 @@ import 'peek/peek_painter.dart';
 import 'peek/peek_pose.dart';
 import 'peek/peek_schedule.dart';
 
-/// A round button with a padel ball that peeks over a racket: it blinks,
-/// glances around and now and then rises for a better look. Pressing it makes
+/// A round button with a padel ball that peeks over a racket: it says hello,
+/// blinks, looks around, tilts its head and pops up now and then. Pressing it makes
 /// the ball duck, then pop up with its eyes wide.
 ///
 /// Optional. It opens nothing by itself, so call `Voqal.present` from
@@ -118,7 +118,7 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
         TickerMode.of(context) && _isAppVisible && !_isMotionReduced;
     if (shouldAnimate == _isAnimating) return;
     _isAnimating = shouldAnimate;
-    shouldAnimate ? _waitForNextMove() : _freeze();
+    shouldAnimate ? _waitToGreet() : _freeze();
   }
 
   /// An inactive app is still on screen, for example while the assistant opens
@@ -140,6 +140,11 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
     _pause?.cancel();
     _controller.stop();
     _pose.value = PeekPose.rest;
+  }
+
+  void _waitToGreet() {
+    _pause?.cancel();
+    _pause = Timer(PeekSchedule.greetingDelay, () => _play(PeekMove.greet()));
   }
 
   void _waitForNextMove() {
@@ -166,18 +171,20 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
     if (status == AnimationStatus.completed && !_isHeld) _waitForNextMove();
   }
 
-  void _onTapDown(TapDownDetails _) {
+  void _press() {
     _isHeld = true;
     _play(PeekMove.duck());
   }
 
-  void _onTapCancel() {
+  /// The finger lifted or moved away. A tap is reported straight after, and
+  /// then opens from the same pose, so this settling is never seen.
+  void _release() {
+    if (!_isHeld) return;
     _isHeld = false;
     _play(PeekMove.settle());
   }
 
   void _onTap() {
-    _isHeld = false;
     _play(PeekMove.opening(isAlreadyDucked: _pose.value == PeekPose.ducked));
     widget.onPressed();
   }
@@ -187,14 +194,20 @@ class _VoqalPeekButtonState extends State<VoqalPeekButton>
     container: true,
     button: true,
     label: widget.semanticLabel ?? _defaultLabel,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: _onTapDown,
-      onTapCancel: _onTapCancel,
-      onTap: _onTap,
-      child: SizedBox.square(
-        dimension: max(widget.size, _minTapExtent),
-        child: Center(child: _buildIcon()),
+    // A gesture detector can hold back a tap down for 100 ms, so the duck
+    // listens to the pointer itself.
+    child: Listener(
+      onPointerDown: (_) => _press(),
+      onPointerUp: (_) => _release(),
+      onPointerCancel: (_) => _release(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapCancel: _release,
+        onTap: _onTap,
+        child: SizedBox.square(
+          dimension: max(widget.size, _minTapExtent),
+          child: Center(child: _buildIcon()),
+        ),
       ),
     ),
   );

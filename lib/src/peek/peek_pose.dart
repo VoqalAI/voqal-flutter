@@ -7,6 +7,8 @@ class PeekPose {
   const PeekPose({
     this.lift = 0,
     this.lean = 0,
+    this.tilt = 0,
+    this.stretch = 0,
     this.gaze = Offset.zero,
     this.eyeOpenness = 1,
     this.eyeWidening = 0,
@@ -21,8 +23,20 @@ class PeekPose {
   /// Up over the racket for a better look.
   static const PeekPose risen = PeekPose(lift: 6.5, eyeWidening: 0.5);
 
+  /// Head on one side, curious.
+  static const PeekPose curious = PeekPose(
+    lift: 2,
+    lean: 2.8,
+    tilt: 0.3,
+    eyeWidening: 0.35,
+  );
+
   /// Pressed down behind the racket.
-  static const PeekPose ducked = PeekPose(lift: -7, eyeOpenness: 0.8);
+  static const PeekPose ducked = PeekPose(
+    lift: -7,
+    stretch: -0.04,
+    eyeOpenness: 0.8,
+  );
 
   /// Popped up with eyes wide, as the assistant opens.
   static const PeekPose wide = PeekPose(lift: 9, eyeWidening: 1);
@@ -32,6 +46,13 @@ class PeekPose {
 
   /// How far the ball is to the right of its resting place.
   final double lean;
+
+  /// How far the face is turned clockwise, in radians.
+  final double tilt;
+
+  /// How much taller and narrower the ball is, for quick moves only: 0.05 is
+  /// 5% taller, negative is squashed.
+  final double stretch;
 
   /// How far the eyes have moved across the ball.
   final Offset gaze;
@@ -46,12 +67,16 @@ class PeekPose {
   PeekPose copyWith({
     double? lift,
     double? lean,
+    double? tilt,
+    double? stretch,
     Offset? gaze,
     double? eyeOpenness,
     double? eyeWidening,
   }) => PeekPose(
     lift: lift ?? this.lift,
     lean: lean ?? this.lean,
+    tilt: tilt ?? this.tilt,
+    stretch: stretch ?? this.stretch,
     gaze: gaze ?? this.gaze,
     eyeOpenness: eyeOpenness ?? this.eyeOpenness,
     eyeWidening: eyeWidening ?? this.eyeWidening,
@@ -65,6 +90,8 @@ class PeekPose {
     return PeekPose(
       lift: blend(from.lift, to.lift),
       lean: blend(from.lean, to.lean),
+      tilt: blend(from.tilt, to.tilt),
+      stretch: blend(from.stretch, to.stretch),
       gaze: Offset.lerp(from.gaze, to.gaze, progress)!,
       eyeOpenness: blend(from.eyeOpenness, to.eyeOpenness),
       eyeWidening: blend(from.eyeWidening, to.eyeWidening),
@@ -76,15 +103,19 @@ class PeekPose {
       other is PeekPose &&
       other.lift == lift &&
       other.lean == lean &&
+      other.tilt == tilt &&
+      other.stretch == stretch &&
       other.gaze == gaze &&
       other.eyeOpenness == eyeOpenness &&
       other.eyeWidening == eyeWidening;
 
   @override
-  int get hashCode => Object.hash(lift, lean, gaze, eyeOpenness, eyeWidening);
+  int get hashCode =>
+      Object.hash(lift, lean, tilt, stretch, gaze, eyeOpenness, eyeWidening);
 
   @override
   String toString() =>
-      'PeekPose(lift: $lift, lean: $lean, gaze: $gaze, '
+      'PeekPose(lift: $lift, lean: $lean, tilt: $tilt, stretch: $stretch, '
+      'gaze: $gaze, '
       'eyeOpenness: $eyeOpenness, eyeWidening: $eyeWidening)';
 }
