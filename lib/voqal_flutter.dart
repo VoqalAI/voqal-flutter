@@ -15,6 +15,7 @@ export 'src/voqal_flutter_version.dart';
 export 'src/voqal_forwarded_headers.dart';
 export 'src/voqal_image.dart';
 export 'src/voqal_location.dart';
+export 'src/voqal_peek_button.dart';
 
 /// Entry point for the Voqal voice assistant.
 ///

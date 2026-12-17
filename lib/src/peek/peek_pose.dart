@@ -1,0 +1,90 @@
+import 'dart:ui';
+
+/// Where the ball and its eyes are at one instant, in the drawing's units
+/// (the button is a 100 x 100 square). [rest] is the still icon.
+class PeekPose {
+  /// Creates a pose; every field defaults to the still icon.
+  const PeekPose({
+    this.lift = 0,
+    this.lean = 0,
+    this.gaze = Offset.zero,
+    this.eyeOpenness = 1,
+    this.eyeWidening = 0,
+  });
+
+  /// The still icon: low behind the racket, eyes just above its edge.
+  static const PeekPose rest = PeekPose();
+
+  /// Mid-blink.
+  static const PeekPose eyesClosed = PeekPose(eyeOpenness: 0);
+
+  /// Up over the racket for a better look.
+  static const PeekPose risen = PeekPose(lift: 6.5, eyeWidening: 0.5);
+
+  /// Pressed down behind the racket.
+  static const PeekPose ducked = PeekPose(lift: -7, eyeOpenness: 0.8);
+
+  /// Popped up with eyes wide, as the assistant opens.
+  static const PeekPose wide = PeekPose(lift: 9, eyeWidening: 1);
+
+  /// How far the ball is above its resting height; negative is lower.
+  final double lift;
+
+  /// How far the ball is to the right of its resting place.
+  final double lean;
+
+  /// How far the eyes have moved across the ball.
+  final Offset gaze;
+
+  /// 1 is open, 0 is closed.
+  final double eyeOpenness;
+
+  /// 0 is the resting eye size, 1 is wide open.
+  final double eyeWidening;
+
+  /// This pose with some fields replaced.
+  PeekPose copyWith({
+    double? lift,
+    double? lean,
+    Offset? gaze,
+    double? eyeOpenness,
+    double? eyeWidening,
+  }) => PeekPose(
+    lift: lift ?? this.lift,
+    lean: lean ?? this.lean,
+    gaze: gaze ?? this.gaze,
+    eyeOpenness: eyeOpenness ?? this.eyeOpenness,
+    eyeWidening: eyeWidening ?? this.eyeWidening,
+  );
+
+  /// The pose [progress] (0 to 1) of the way from [from] to [to].
+  static PeekPose lerp(PeekPose from, PeekPose to, double progress) {
+    if (progress <= 0) return from;
+    if (progress >= 1) return to;
+    double blend(double a, double b) => a + (b - a) * progress;
+    return PeekPose(
+      lift: blend(from.lift, to.lift),
+      lean: blend(from.lean, to.lean),
+      gaze: Offset.lerp(from.gaze, to.gaze, progress)!,
+      eyeOpenness: blend(from.eyeOpenness, to.eyeOpenness),
+      eyeWidening: blend(from.eyeWidening, to.eyeWidening),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PeekPose &&
+      other.lift == lift &&
+      other.lean == lean &&
+      other.gaze == gaze &&
+      other.eyeOpenness == eyeOpenness &&
+      other.eyeWidening == eyeWidening;
+
+  @override
+  int get hashCode => Object.hash(lift, lean, gaze, eyeOpenness, eyeWidening);
+
+  @override
+  String toString() =>
+      'PeekPose(lift: $lift, lean: $lean, gaze: $gaze, '
+      'eyeOpenness: $eyeOpenness, eyeWidening: $eyeWidening)';
+}

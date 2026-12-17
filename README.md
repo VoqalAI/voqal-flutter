@@ -104,8 +104,8 @@ See `example/` for a runnable app (Rabbit tenant, production engine).
 ### Opening it: your button, and presentation style
 
 - **Open from your own button/action** — call `voqal.present()` from any widget's
-  `onPressed` (a button, icon, FAB, nav action). That's the supported path; there
-  is no separate native orb widget in Flutter (build your own button + `present()`).
+  `onPressed` (a button, icon, FAB, nav action). Build your own button, or use the
+  ready-made [animated one](#an-animated-button-optional).
 - **Presentation style** — by default the assistant slides up as a **sheet** the
   user can swipe down to dismiss. For a **full, edge-to-edge app screen** (no
   swipe-to-dismiss; close via the button), set it in the config:
@@ -119,6 +119,36 @@ See `example/` for a runnable app (Rabbit tenant, production engine).
 
   It's a setup-time setting, so apply it before `present()`. Works identically on
   iOS and Android.
+
+### An animated button (optional)
+
+`VoqalPeekButton` is a padel ball that peeks over a racket. It is mostly still: every few
+seconds it blinks, glances around or rises for a better look, and when pressed it ducks and
+pops up with its eyes wide. It opens nothing by itself, so call `present()`:
+
+```dart
+Scaffold(
+  floatingActionButton: VoqalPeekButton(
+    onPressed: voqal.present,
+    semanticLabel: 'Assistant', // optional: for screen readers, in the user's language
+  ),
+);
+```
+
+To show the same face in the assistant's header, save
+[`doc/peek_icon.png`](doc/peek_icon.png) in your app as `assets/peek_icon.png`, declare it
+under `flutter: assets:` in your pubspec, and pass it at setup:
+
+```dart
+await voqal.setup(const VoqalConfig(
+  apiKey: 'pk_live_…',
+  headerIcon: VoqalImage.asset('assets/peek_icon.png'),
+));
+```
+
+`size` sets the diameter (default 56); the tap area is never smaller than 48. The button is a
+still icon when the user has turned on reduced motion, and nothing runs while it is off screen
+or the app is in the background.
 
 ### Branding the header (name + logo)
 

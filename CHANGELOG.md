@@ -1,9 +1,12 @@
 ## 2.3.3
 
 Bundles native **iOS 2.3.3** + **Android 2.3.3**. A drop-in over 2.3.2: change
-`ref: "2.3.2"` to `ref: "2.3.3"` and rebuild. No API changes, and your app has nothing to
-configure. The SDK version header now reads `flutter-2.3.3/ios-2.3.3` or
+`ref: "2.3.2"` to `ref: "2.3.3"` and rebuild. Nothing in the existing API changes, and your
+app has nothing to configure. The SDK version header now reads `flutter-2.3.3/ios-2.3.3` or
 `flutter-2.3.3/android-2.3.3`.
+
+**New and optional: `VoqalPeekButton`**, an animated button for opening the assistant. Apps
+that don't use it are unaffected. See "An animated button" in the README.
 
 **Android now has the same look as iOS.** 2.3.2 brought all of this to iOS only:
 
