@@ -1,7 +1,7 @@
 ## 2.3.5
 
 Bundles native **iOS 2.3.5** + **Android 2.3.5**. A drop-in over 2.3.4: change `ref: 2.3.4`
-to `ref: 2.3.5`, run `flutter pub get` and rebuild. Nothing in the existing API changes. The
+to `ref: 2.3.5`, run `flutter pub upgrade voqal_flutter` and rebuild. Nothing in the existing API changes. The
 SDK version header now reads `flutter-2.3.5/ios-2.3.5` or `flutter-2.3.5/android-2.3.5`.
 
 **Lists fold to the user's choice.** Tapping a row answers at once with a check mark and a
