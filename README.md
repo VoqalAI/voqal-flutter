@@ -259,6 +259,9 @@ voqal.onAddFundsTapped = (double? amount, String? currency) {
 };
 ```
 
+* **`message` is shown to the user as it is.** Write it for them, in their language, and
+  never put raw error text in it, such as an exception's `toString()` or a server error
+  body. With nothing suitable to say, leave it out and Voqal shows its own line.
 * In host mode, returning **`null`** or leaving the handler unset is reported as
   a failed booking (`host_no_result`). That is a bug in the app, not a fallback.
 * A handler that **throws** is reported as failed (`host_error`). The thrown

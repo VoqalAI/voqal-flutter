@@ -35,8 +35,8 @@ that don't use it are unaffected. See "An animated button" in the README.
   message.
 * The end of a long voice answer, or its cards, could be lost while the screen was busy.
 * When the assistant can't answer a typed message, its own explanation is now shown.
-* In an Arabic line with two numbers, the digits of the second number could appear in the
-  wrong order.
+* In an Arabic line with two numbers, such as a start and end time, the digits of the
+  second number could appear in the wrong order.
 
 iOS is the same as in 2.3.2, renumbered so every Voqal SDK has one version.
 
