@@ -1,3 +1,32 @@
+## 2.3.5
+
+Bundles native **iOS 2.3.5** + **Android 2.3.5**. A drop-in over 2.3.4: change `ref: 2.3.4`
+to `ref: 2.3.5`, run `flutter pub get` and rebuild. Nothing in the existing API changes. The
+SDK version header now reads `flutter-2.3.5/ios-2.3.5` or `flutter-2.3.5/android-2.3.5`.
+
+**Lists fold to the user's choice.** Tapping a row answers at once with a check mark and a
+light haptic, and the other rows fold away. **Change** brings them back once the answer has
+arrived. Extra taps do nothing.
+
+**Rate this conversation.** A small link can appear under an answer, with stars, a few reasons
+and a note. It is off until it is switched on for your assistant.
+
+**Changed**
+
+- Pictures arrive together with their card instead of popping in later.
+- When a newer booking card arrives, the older one for the same action is switched off, so
+  nobody books twice by accident.
+- The assistant opens once, however often your app calls `present`. If another user has signed
+  in, the open one is closed first.
+- A message that fails says so in the conversation's language, and says when the connection is
+  the problem. After a booking that may have gone through, the user is asked to check their
+  bookings instead of trying again.
+- No line of text rests cut in half under the header when a card arrives.
+
+**Recommended:** send a stable `user_id` in `metadataJson`, for example
+`'{"user_id":"12345"}'`. Without it, a refreshed token can look like another user, and the
+conversation starts again. The SDK now logs a warning when that happens.
+
 ## 2.3.4
 
 Bundles native **iOS 2.3.4** + **Android 2.3.3**. A drop-in over 2.3.3: change `ref: 2.3.3`

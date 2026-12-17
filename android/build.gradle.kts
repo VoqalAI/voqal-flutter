@@ -79,10 +79,17 @@ project.extensions.configure(org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjec
     }
 }
 
+// Pub keeps every version of this plugin in a folder of its own. When only the native SDK changes,
+// Kotlin's incremental compiler still looks in the old folder and loses the plugin class, and the app
+// stops building until it is cleaned. As an input, a new folder makes Gradle compile everything.
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).configureEach {
+    inputs.property("voqalPluginFolder", projectDir.absolutePath)
+}
+
 dependencies {
-    // Native Android SDK 2.3.3, published on voqal-android-maven;
-    // paired with iOS VoqalSDK 2.3.4 under ios/Frameworks.
-    implementation("ai.voqal:voqal-sdk:2.3.3")
+    // Native Android SDK 2.3.5, published on voqal-android-maven;
+    // paired with iOS VoqalSDK 2.3.5 under ios/Frameworks.
+    implementation("ai.voqal:voqal-sdk:2.3.5")
     // The booking bridge suspends cancellably so the SDK's host timeout can end the wait.
     // Same version the SDK already brings at runtime.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
