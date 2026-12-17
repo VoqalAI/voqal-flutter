@@ -81,7 +81,7 @@ project.extensions.configure(org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjec
 
 dependencies {
     // Native Android SDK 2.3.1 (auto-scroll), published on voqal-android-maven;
-    // paired with iOS VoqalSDK 2.3.1 under ios/Frameworks.
+    // paired with iOS VoqalSDK 2.3.2 under ios/Frameworks.
     implementation("ai.voqal:voqal-sdk:2.3.1")
     // The booking bridge suspends cancellably so the SDK's host timeout can end the wait.
     // Same version the SDK already brings at runtime.

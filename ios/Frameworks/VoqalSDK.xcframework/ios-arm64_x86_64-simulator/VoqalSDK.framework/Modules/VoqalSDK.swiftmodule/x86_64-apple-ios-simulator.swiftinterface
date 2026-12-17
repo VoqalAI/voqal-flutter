@@ -11,6 +11,7 @@ import CoreGraphics
 import CryptoKit
 import DeveloperToolsSupport
 import Foundation
+import ImageIO
 import LocalAuthentication
 import Swift
 import SwiftUI
@@ -410,9 +411,10 @@ public struct ActionListRow : Swift.Codable, Swift.Equatable {
 public struct ActionList : Swift.Codable, Swift.Equatable {
   public let title: Swift.String?
   public let rows: [VoqalSDK.ActionListRow]
+  public let mediaFallback: Swift.String?
+  public init(from decoder: any Swift.Decoder) throws
   public static func == (a: VoqalSDK.ActionList, b: VoqalSDK.ActionList) -> Swift.Bool
   public func encode(to encoder: any Swift.Encoder) throws
-  public init(from decoder: any Swift.Decoder) throws
 }
 public struct Badge : Swift.Codable, Swift.Equatable {
   public let text: Swift.String
@@ -454,6 +456,7 @@ public struct Confirm : Swift.Codable, Swift.Equatable {
   public let requiresBiometric: Swift.Bool?
   public let execute: VoqalSDK.ExecuteSpec
   public let details: VoqalSDK.VoqalBookingDetails?
+  public let media: Swift.String?
   public init(title: Swift.String, rows: [[Swift.String]]?, price: Swift.String?, cta: Swift.String?, requiresBiometric: Swift.Bool?, execute: VoqalSDK.ExecuteSpec, details: VoqalSDK.VoqalBookingDetails? = nil)
   public init(from decoder: any Swift.Decoder) throws
   public func encode(to encoder: any Swift.Encoder) throws
