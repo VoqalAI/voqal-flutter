@@ -250,6 +250,40 @@
           },
           {
             "kind": "Function",
+            "name": "viewWillDisappear",
+            "printedName": "viewWillDisappear(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "c:@M@VoqalSDK@objc(cs)VoqalChatViewController(im)viewWillDisappear:",
+            "mangledName": "$s8VoqalSDK0A18ChatViewControllerC17viewWillDisappearyySbF",
+            "moduleName": "VoqalSDK",
+            "overriding": true,
+            "objc_name": "viewWillDisappear:",
+            "declAttributes": [
+              "Final",
+              "ObjC",
+              "Preconcurrency",
+              "Custom",
+              "Override",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "viewDidLayoutSubviews",
             "printedName": "viewDidLayoutSubviews()",
             "children": [
@@ -33993,6 +34027,16 @@
       },
       {
         "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "VoqalSDK",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "SwiftUI",
         "printedName": "SwiftUI",
         "declKind": "Import",
@@ -34020,8 +34064,49 @@
       },
       {
         "kind": "Import",
+        "name": "CoreText",
+        "printedName": "CoreText",
+        "declKind": "Import",
+        "moduleName": "VoqalSDK",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "SwiftUI",
         "printedName": "SwiftUI",
+        "declKind": "Import",
+        "moduleName": "VoqalSDK"
+      },
+      {
+        "kind": "Import",
+        "name": "UIKit",
+        "printedName": "UIKit",
+        "declKind": "Import",
+        "moduleName": "VoqalSDK"
+      },
+      {
+        "kind": "Import",
+        "name": "SwiftUI",
+        "printedName": "SwiftUI",
+        "declKind": "Import",
+        "moduleName": "VoqalSDK",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "UIKit",
+        "printedName": "UIKit",
+        "declKind": "Import",
+        "moduleName": "VoqalSDK"
+      },
+      {
+        "kind": "Import",
+        "name": "CoreGraphics",
+        "printedName": "CoreGraphics",
         "declKind": "Import",
         "moduleName": "VoqalSDK",
         "declAttributes": [
@@ -36782,50 +36867,43 @@
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
+      "kind": "BooleanLiteral",
+      "offset": 3184,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
       "kind": "Array",
-      "offset": 3648,
+      "offset": 3716,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
       "kind": "IntegerLiteral",
-      "offset": 5166,
+      "offset": 5234,
       "length": 2,
       "value": "50"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
       "kind": "Array",
-      "offset": 7164,
+      "offset": 7232,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
       "kind": "IntegerLiteral",
-      "offset": 13941,
+      "offset": 14379,
       "length": 11,
       "value": "100000000"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
-      "kind": "StringLiteral",
-      "offset": 14024,
-      "length": 46,
-      "value": "\"I didn't hear anything — please try again.\""
-    },
-    {
-      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
-      "kind": "StringLiteral",
-      "offset": 14084,
-      "length": 75,
-      "value": "\"لم أسمع شيئًا — يُرجى المحاولة مرة أخرى.\""
-    },
-    {
-      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel.swift",
       "kind": "Array",
-      "offset": 17754,
+      "offset": 17764,
       "length": 2,
       "value": "[]"
     },
@@ -37140,35 +37218,42 @@
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/ActionListParts.swift",
       "kind": "FloatLiteral",
-      "offset": 1724,
+      "offset": 1751,
       "length": 3,
       "value": "0.3"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/ActionListParts.swift",
       "kind": "FloatLiteral",
-      "offset": 1762,
-      "length": 4,
-      "value": "0.12"
+      "offset": 1873,
+      "length": 3,
+      "value": "0.4"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/ActionListParts.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1997,
+      "length": 1,
+      "value": "1"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/ActionListParts.swift",
       "kind": "FloatLiteral",
-      "offset": 2339,
+      "offset": 2685,
       "length": 4,
       "value": "0.14"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/ActionListParts.swift",
       "kind": "FloatLiteral",
-      "offset": 2378,
+      "offset": 2724,
       "length": 3,
       "value": "1.5"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/ActionListParts.swift",
       "kind": "IntegerLiteral",
-      "offset": 2624,
+      "offset": 2970,
       "length": 2,
       "value": "22"
     },
@@ -37511,7 +37596,7 @@
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/PictureButtonList.swift",
       "kind": "IntegerLiteral",
-      "offset": 3323,
+      "offset": 3224,
       "length": 2,
       "value": "13"
     },
@@ -37784,63 +37869,70 @@
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "IntegerLiteral",
-      "offset": 4186,
+      "offset": 3752,
       "length": 2,
       "value": "20"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "FloatLiteral",
-      "offset": 7723,
+      "offset": 4998,
+      "length": 3,
+      "value": "0.1"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
+      "kind": "FloatLiteral",
+      "offset": 8627,
       "length": 4,
       "value": "0.85"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "Array",
-      "offset": 7918,
+      "offset": 8902,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "IntegerLiteral",
-      "offset": 8412,
+      "offset": 9396,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "IntegerLiteral",
-      "offset": 15084,
+      "offset": 16163,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "FloatLiteral",
-      "offset": 15133,
+      "offset": 16212,
       "length": 4,
       "value": "14.5"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "IntegerLiteral",
-      "offset": 15180,
+      "offset": 16259,
       "length": 1,
       "value": "5"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "IntegerLiteral",
-      "offset": 15353,
+      "offset": 16432,
       "length": 2,
       "value": "11"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageView.swift",
       "kind": "BooleanLiteral",
-      "offset": 17862,
+      "offset": 19098,
       "length": 5,
       "value": "false"
     },
@@ -37875,35 +37967,35 @@
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/VoiceDock.swift",
       "kind": "IntegerLiteral",
-      "offset": 7487,
+      "offset": 7936,
       "length": 2,
       "value": "10"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/VoiceDock.swift",
       "kind": "FloatLiteral",
-      "offset": 7543,
+      "offset": 7992,
       "length": 3,
       "value": "1.3"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/VoiceDock.swift",
       "kind": "FloatLiteral",
-      "offset": 7590,
+      "offset": 8039,
       "length": 3,
       "value": "0.2"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/VoiceDock.swift",
       "kind": "IntegerLiteral",
-      "offset": 7649,
+      "offset": 8098,
       "length": 2,
       "value": "18"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/VoiceDock.swift",
       "kind": "IntegerLiteral",
-      "offset": 7933,
+      "offset": 8382,
       "length": 2,
       "value": "16"
     },
@@ -38321,6 +38413,13 @@
       "value": "[(\"EGP\", \"جنيه\"), (\"AED\", \"درهم\"), (\"SAR\", \"ريال\"), (\"OMR\", \"ريال\"), (\"LYD\", \"دينار\")]"
     },
     {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExchange.swift",
+      "kind": "BooleanLiteral",
+      "offset": 1086,
+      "length": 5,
+      "value": "false"
+    },
+    {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/Networking\/V2\/VoqalQuestion.swift",
       "kind": "StringLiteral",
       "offset": 1879,
@@ -38398,6 +38497,34 @@
       "value": "[]"
     },
     {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel+Notice.swift",
+      "kind": "StringLiteral",
+      "offset": 346,
+      "length": 46,
+      "value": "\"I didn't hear anything — please try again.\""
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel+Notice.swift",
+      "kind": "StringLiteral",
+      "offset": 406,
+      "length": 75,
+      "value": "\"لم أسمع شيئًا — يُرجى المحاولة مرة أخرى.\""
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel+Notice.swift",
+      "kind": "StringLiteral",
+      "offset": 548,
+      "length": 62,
+      "value": "\"Microphone access is needed for voice. You can type instead.\""
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Experience\/VoqalExperienceModel+Notice.swift",
+      "kind": "StringLiteral",
+      "offset": 624,
+      "length": 125,
+      "value": "\"يلزم السماح باستخدام الميكروفون للتحدث. يمكنك الكتابة بدلًا من ذلك.\""
+    },
+    {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
       "kind": "StringLiteral",
       "offset": 534,
@@ -38421,16 +38548,65 @@
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
       "kind": "Array",
-      "offset": 1613,
+      "offset": 1682,
       "length": 2,
       "value": "[]"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
       "kind": "IntegerLiteral",
-      "offset": 3430,
+      "offset": 3590,
       "length": 1,
       "value": "0"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
+      "kind": "IntegerLiteral",
+      "offset": 4323,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
+      "kind": "IntegerLiteral",
+      "offset": 4368,
+      "length": 1,
+      "value": "0"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
+      "kind": "BooleanLiteral",
+      "offset": 4449,
+      "length": 5,
+      "value": "false"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
+      "kind": "FloatLiteral",
+      "offset": 4570,
+      "length": 3,
+      "value": "0.3"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageAutoScroll.swift",
+      "kind": "FloatLiteral",
+      "offset": 4693,
+      "length": 4,
+      "value": "0.35"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageTextInk.swift",
+      "kind": "IntegerLiteral",
+      "offset": 487,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageTextInk.swift",
+      "kind": "IntegerLiteral",
+      "offset": 847,
+      "length": 3,
+      "value": "200"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/LinkCard.swift",
@@ -38442,44 +38618,72 @@
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
       "kind": "IntegerLiteral",
-      "offset": 1126,
+      "offset": 471,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
       "kind": "IntegerLiteral",
-      "offset": 1225,
+      "offset": 570,
       "length": 1,
       "value": "0"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
       "kind": "IntegerLiteral",
-      "offset": 1408,
+      "offset": 753,
       "length": 2,
       "value": "12"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
       "kind": "IntegerLiteral",
-      "offset": 1498,
+      "offset": 843,
       "length": 2,
       "value": "96"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
       "kind": "IntegerLiteral",
-      "offset": 1630,
+      "offset": 1008,
+      "length": 2,
+      "value": "44"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1145,
+      "length": 1,
+      "value": "4"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
+      "kind": "FloatLiteral",
+      "offset": 1285,
+      "length": 3,
+      "value": "0.5"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
+      "kind": "IntegerLiteral",
+      "offset": 3801,
       "length": 1,
       "value": "2"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
+      "kind": "Array",
+      "offset": 3868,
+      "length": 3,
+      "value": "[0]"
+    },
+    {
+      "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageRest.swift",
       "kind": "IntegerLiteral",
-      "offset": 1771,
-      "length": 2,
-      "value": "30"
+      "offset": 4226,
+      "length": 1,
+      "value": "0"
     },
     {
       "filePath": "\/Users\/yaseenahmed\/Workspace\/100 Million\/voqal-release-2.3.5\/work\/ios-src\/VoqalSDK\/V2\/Views\/StageFollowPolicy.swift",

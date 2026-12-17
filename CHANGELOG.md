@@ -21,7 +21,9 @@ and a note. It is off until it is switched on for your assistant.
 - A message that fails says so in the conversation's language, and says when the connection is
   the problem. After a booking that may have gone through, the user is asked to check their
   bookings instead of trying again.
-- No line of text rests cut in half under the header when a card arrives.
+- No line of text rests cut in half under the header, also while the keyboard is open.
+- If the user has refused the microphone, holding to speak now says so and suggests typing.
+- Closing the assistant while holding to speak no longer sends what was said so far.
 
 **Recommended:** send a stable `user_id` in `metadataJson`, for example
 `'{"user_id":"12345"}'`. Without it, a refreshed token can look like another user, and the
