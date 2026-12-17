@@ -26,6 +26,12 @@ configure. The SDK version header now reads `flutter-2.3.3/ios-2.3.3` or
 **Also fixed on Android:**
 
 * An answer that came without suggestions could fail instead of showing its cards.
+* One unreadable optional detail, such as a picture, could hide a whole answer. Now only
+  that detail is left out.
+* A failed voice request could show technical error text. It now shows a short, polite
+  message.
+* The end of a long voice answer, or its cards, could be lost while the screen was busy.
+* When the assistant can't answer a typed message, its own explanation is now shown.
 * In an Arabic line with two numbers, the digits of the second number could appear in the
   wrong order.
 
