@@ -20,8 +20,11 @@ final RegExp _versionNumber = RegExp(
 
 /// The `X-Voqal-SDK-Version` value a native SDK sends under this wrapper,
 /// as `VoqalClientIdentity` (iOS) and `VoqalVersionHeaders` (Android) build it.
-String wrapperHeader(String wrapperVersion, String nativePlatform, String nativeVersion) =>
-    'flutter-$wrapperVersion/$nativePlatform-$nativeVersion';
+String wrapperHeader(
+  String wrapperVersion,
+  String nativePlatform,
+  String nativeVersion,
+) => 'flutter-$wrapperVersion/$nativePlatform-$nativeVersion';
 
 /// True when EVERY version [sdkVersion] names is at or above [floor].
 bool clearsFloor(String sdkVersion, List<int> floor) {
@@ -39,7 +42,9 @@ bool clearsFloor(String sdkVersion, List<int> floor) {
       .toList();
   final List<int> floorWithRelease = <int>[...floor, 1];
   return versions.isNotEmpty &&
-      versions.every((List<int> version) => _compare(version, floorWithRelease) >= 0);
+      versions.every(
+        (List<int> version) => _compare(version, floorWithRelease) >= 0,
+      );
 }
 
 int _compare(List<int> left, List<int> right) {

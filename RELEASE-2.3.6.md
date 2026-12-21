@@ -38,7 +38,7 @@ binaries, which are still 2.3.5 here. Until they are 2.3.6 the header is
 
 1. `android/build.gradle.kts`: `voqalAndroidSdkVersion` is still `2.3.5`.
 2. `tool/native_ios_pin.env` and `ios/Frameworks/VoqalSDK.xcframework`: still iOS 2.3.5.
-3. `test/sdk_version_gate_test.dart`: the pinned-Android test is skipped until step 1.
+3. `test/sdk_version_gate_test.dart`: the pinned-Android and vendored-iOS tests are skipped until steps 1 and 2.
 4. `CHANGELOG.md`: check the draft against the final native release notes.
 
 `tool/check_release.sh 2.3.6` fails while any of them remain.
@@ -58,7 +58,7 @@ curl -sSf --max-time 120 -o /tmp/VoqalSDK-2.3.6.zip \
 shasum -a 256 /tmp/VoqalSDK-2.3.6.zip   # must equal the VoqalAI/voqal-ios 2.3.6 Package.swift checksum
 tool/vendor_native.sh 2.3.6 --zip /tmp/VoqalSDK-2.3.6.zip
 
-# 2. Unskip the pinned-Android gate test: delete the `skip:` argument in
+# 2. Unskip the two pinned-native gate tests: delete their `skip:` arguments in
 #    test/sdk_version_gate_test.dart. Finish the CHANGELOG and delete its TODO line.
 
 # 3. Test and build.
