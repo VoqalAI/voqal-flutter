@@ -168,6 +168,7 @@ public struct VoqalSDKConfiguration {
   public var addFundsButtonTitle: VoqalSDK.VoqalLocalizedText
   public var dismissOnAddFunds: Swift.Bool
   public var hostActionTimeoutSeconds: Foundation.TimeInterval
+  public var allowedLinkSchemes: Swift.Set<Swift.String>
 }
 public struct VoqalActionButton {
   public init(icon: UIKit.UIImage? = nil, dismissOnTap: Swift.Bool = true, accessibilityLabel: Swift.String = "Open")
@@ -539,6 +540,10 @@ public enum Widget : Swift.Decodable, Swift.Equatable {
   case products(VoqalSDK.Products)
   case custom(VoqalSDK.Custom)
   case question(VoqalSDK.VoqalQuestion)
+  case openMatch(VoqalSDK.OpenMatchWidget)
+  case listings(VoqalSDK.Listings)
+  case listing(VoqalSDK.ListingDetail)
+  case listingCompare(VoqalSDK.ListingCompare)
   case unknown(type: Swift.String)
   public init(from decoder: any Swift.Decoder) throws
   public static func == (a: VoqalSDK.Widget, b: VoqalSDK.Widget) -> Swift.Bool
@@ -547,6 +552,128 @@ extension VoqalSDK.Widget {
   public var hasContent: Swift.Bool {
     get
   }
+}
+public struct OpenMatchConfirmDetails : Swift.Equatable {
+  public enum Kind : Swift.String, Swift.Equatable {
+    case join
+    case leave
+    case create
+    case approve
+    case unapprove
+    public init?(rawValue: Swift.String)
+    public typealias RawValue = Swift.String
+    public var rawValue: Swift.String {
+      get
+    }
+  }
+  public struct Outcome : Swift.Equatable {
+    public let headline: Swift.String?
+    public let line: Swift.String?
+    public static func == (a: VoqalSDK.OpenMatchConfirmDetails.Outcome, b: VoqalSDK.OpenMatchConfirmDetails.Outcome) -> Swift.Bool
+  }
+  public let kind: VoqalSDK.OpenMatchConfirmDetails.Kind
+  public let match: VoqalSDK.OpenMatch
+  public let outcome: VoqalSDK.OpenMatchConfirmDetails.Outcome?
+  public let levelScale: [Swift.String]?
+  public let levelRange: Swift.ClosedRange<Swift.Int>?
+  public init?(_ details: VoqalSDK.VoqalBookingDetails?)
+  public static func == (a: VoqalSDK.OpenMatchConfirmDetails, b: VoqalSDK.OpenMatchConfirmDetails) -> Swift.Bool
+}
+public struct OpenMatchPlayer : Swift.Equatable {
+  public let name: Swift.String
+  public let initials: Swift.String
+  public let level: Swift.String?
+  public let role: Swift.String?
+  public let state: Swift.String?
+  public let isYou: Swift.Bool?
+  public let isVerified: Swift.Bool?
+  public let photo: Swift.String?
+  public var isHost: Swift.Bool {
+    get
+  }
+  public var isPending: Swift.Bool {
+    get
+  }
+  public static func == (a: VoqalSDK.OpenMatchPlayer, b: VoqalSDK.OpenMatchPlayer) -> Swift.Bool
+}
+public struct OpenMatch : Swift.Equatable {
+  public static let doublesSeats: Swift.Int
+  public let id: Swift.String
+  public let venue: Swift.String
+  public let area: Swift.String?
+  public let court: Swift.String?
+  public let day: Swift.String?
+  public let time: Swift.String
+  public let duration: Swift.String?
+  public let level: Swift.String?
+  public let fitsLevel: Swift.Bool?
+  public let spots: Swift.Int
+  public let players: [VoqalSDK.OpenMatchPlayer]
+  public let price: Swift.String?
+  public let priceNote: Swift.String?
+  public let needsApproval: Swift.Bool?
+  public let tags: [Swift.String]?
+  public let lockIn: Swift.String?
+  public let tap: Swift.String?
+  public var openSeats: Swift.Int {
+    get
+  }
+  public static func == (a: VoqalSDK.OpenMatch, b: VoqalSDK.OpenMatch) -> Swift.Bool
+}
+public struct OpenMatchList : Swift.Equatable {
+  public let title: Swift.String?
+  public let items: [VoqalSDK.OpenMatch]
+  public static func == (a: VoqalSDK.OpenMatchList, b: VoqalSDK.OpenMatchList) -> Swift.Bool
+}
+public struct OpenMatchJoinRequest : Swift.Equatable {
+  public enum NoteTone : Swift.String, Swift.Equatable {
+    case fit
+    case warn
+    public init?(rawValue: Swift.String)
+    public typealias RawValue = Swift.String
+    public var rawValue: Swift.String {
+      get
+    }
+  }
+  public let id: Swift.String
+  public let player: VoqalSDK.OpenMatchPlayer
+  public let note: Swift.String?
+  public let noteTone: VoqalSDK.OpenMatchJoinRequest.NoteTone?
+  public enum Action : Swift.Equatable {
+    case decline(Swift.String)
+    case approve(Swift.String)
+    public static func == (a: VoqalSDK.OpenMatchJoinRequest.Action, b: VoqalSDK.OpenMatchJoinRequest.Action) -> Swift.Bool
+  }
+  public let approveTap: Swift.String
+  public let declineTap: Swift.String?
+  public var actions: [VoqalSDK.OpenMatchJoinRequest.Action] {
+    get
+  }
+  public static func == (a: VoqalSDK.OpenMatchJoinRequest, b: VoqalSDK.OpenMatchJoinRequest) -> Swift.Bool
+}
+public struct OpenMatchRequests : Swift.Equatable {
+  public let title: Swift.String?
+  public let match: VoqalSDK.OpenMatch?
+  public let requests: [VoqalSDK.OpenMatchJoinRequest]
+  public static func == (a: VoqalSDK.OpenMatchRequests, b: VoqalSDK.OpenMatchRequests) -> Swift.Bool
+}
+public struct OpenMatchComposer : Swift.Equatable {
+  public let title: Swift.String?
+  public let match: VoqalSDK.OpenMatch
+  public let levels: [Swift.String]
+  public let selectedLevel: Swift.Int
+  public let seatsWanted: Swift.Int
+  public let maxSeats: Swift.Int
+  public let rows: [[Swift.String]]?
+  public let cta: Swift.String?
+  public let tapTemplate: Swift.String
+  public static func == (a: VoqalSDK.OpenMatchComposer, b: VoqalSDK.OpenMatchComposer) -> Swift.Bool
+}
+public enum OpenMatchWidget : Swift.Equatable {
+  case matches(VoqalSDK.OpenMatchList)
+  case requests(VoqalSDK.OpenMatchRequests)
+  case composer(VoqalSDK.OpenMatchComposer)
+  public static func == (a: VoqalSDK.OpenMatchWidget, b: VoqalSDK.OpenMatchWidget) -> Swift.Bool
 }
 extension VoqalSDK.RGBA {
   public var uiColor: UIKit.UIColor {
@@ -602,6 +729,104 @@ public struct VoqalTheme : Swift.Equatable {
   public var radius: CoreFoundation.CGFloat
   public init(accent: Swift.String = "#2d5bff", accent2: Swift.String? = nil, appearance: VoqalSDK.VoqalTheme.Appearance = .auto, font: UIKit.UIFont? = nil, radius: CoreFoundation.CGFloat = 20)
   public static func == (lhs: VoqalSDK.VoqalTheme, rhs: VoqalSDK.VoqalTheme) -> Swift.Bool
+}
+public struct ListingSeller : Swift.Equatable {
+  public let name: Swift.String
+  public let area: Swift.String?
+  public static func == (a: VoqalSDK.ListingSeller, b: VoqalSDK.ListingSeller) -> Swift.Bool
+}
+public struct ListingAction : Swift.Equatable {
+  public enum Target : Swift.Equatable {
+    case link(Foundation.URL)
+    case message(Swift.String)
+    public static func == (a: VoqalSDK.ListingAction.Target, b: VoqalSDK.ListingAction.Target) -> Swift.Bool
+  }
+  public let label: Swift.String
+  public let tap: Swift.String?
+  public let url: Foundation.URL?
+  public var target: VoqalSDK.ListingAction.Target {
+    get
+  }
+  public static func == (a: VoqalSDK.ListingAction, b: VoqalSDK.ListingAction) -> Swift.Bool
+}
+public enum ListingStatusTone : Swift.String, Swift.Equatable {
+  case good, warn, muted
+  public init?(rawValue: Swift.String)
+  public typealias RawValue = Swift.String
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public struct ListingItem : Swift.Equatable {
+  public let id: Swift.String
+  public let title: Swift.String
+  public let price: Swift.String?
+  public let condition: Swift.String?
+  public let category: Swift.String?
+  public let seller: VoqalSDK.ListingSeller?
+  public let posted: Swift.String?
+  public let image: Swift.String?
+  public let tap: Swift.String?
+  public let status: Swift.String?
+  public let tone: VoqalSDK.ListingStatusTone?
+  public static func == (a: VoqalSDK.ListingItem, b: VoqalSDK.ListingItem) -> Swift.Bool
+}
+public struct ListingsEmpty : Swift.Equatable {
+  public let title: Swift.String
+  public let body: Swift.String?
+  public let suggestions: [VoqalSDK.ListingAction]
+  public static func == (a: VoqalSDK.ListingsEmpty, b: VoqalSDK.ListingsEmpty) -> Swift.Bool
+}
+public enum ListingsStyle : Swift.Equatable {
+  case carousel
+  case rows
+  case noResults
+  public static func == (a: VoqalSDK.ListingsStyle, b: VoqalSDK.ListingsStyle) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public struct Listings : Swift.Equatable {
+  public let title: Swift.String?
+  public let layout: Swift.String?
+  public let items: [VoqalSDK.ListingItem]
+  public let empty: VoqalSDK.ListingsEmpty?
+  public let more: VoqalSDK.ListingAction?
+  public var style: VoqalSDK.ListingsStyle {
+    get
+  }
+  public static func == (a: VoqalSDK.Listings, b: VoqalSDK.Listings) -> Swift.Bool
+}
+public struct ListingDetail : Swift.Equatable {
+  public let id: Swift.String
+  public let title: Swift.String
+  public let price: Swift.String?
+  public let condition: Swift.String?
+  public let category: Swift.String?
+  public let description: Swift.String?
+  public let image: Swift.String?
+  public let seller: VoqalSDK.ListingSeller?
+  public let posted: Swift.String?
+  public let safety: Swift.String?
+  public let open: VoqalSDK.ListingAction?
+  public let contact: Swift.String?
+  public static func == (a: VoqalSDK.ListingDetail, b: VoqalSDK.ListingDetail) -> Swift.Bool
+}
+public struct CompareRow : Swift.Equatable {
+  public let label: Swift.String
+  public let values: [Swift.String]
+  public let best: Swift.Int?
+  public static func == (a: VoqalSDK.CompareRow, b: VoqalSDK.CompareRow) -> Swift.Bool
+}
+public struct ListingCompare : Swift.Equatable {
+  public static let maximumItems: Swift.Int
+  public static let minimumItems: Swift.Int
+  public let title: Swift.String?
+  public let items: [VoqalSDK.ListingItem]
+  public let rows: [VoqalSDK.CompareRow]
+  public let note: Swift.String?
+  public static func == (a: VoqalSDK.ListingCompare, b: VoqalSDK.ListingCompare) -> Swift.Bool
 }
 public enum VoqalLogLevel : Swift.Int, Swift.Comparable {
   case debug, info, warning, error
@@ -855,7 +1080,14 @@ extension VoqalSDK.HTTPMethod : Swift.Hashable {}
 extension VoqalSDK.HTTPMethod : Swift.RawRepresentable {}
 extension VoqalSDK.VoqalPresentationStyle : Swift.Equatable {}
 extension VoqalSDK.VoqalPresentationStyle : Swift.Hashable {}
+extension VoqalSDK.OpenMatchConfirmDetails.Kind : Swift.Hashable {}
+extension VoqalSDK.OpenMatchConfirmDetails.Kind : Swift.RawRepresentable {}
+extension VoqalSDK.OpenMatchJoinRequest.NoteTone : Swift.Hashable {}
+extension VoqalSDK.OpenMatchJoinRequest.NoteTone : Swift.RawRepresentable {}
 extension VoqalSDK.VoqalTheme.Appearance : Swift.Hashable {}
+extension VoqalSDK.ListingStatusTone : Swift.Hashable {}
+extension VoqalSDK.ListingStatusTone : Swift.RawRepresentable {}
+extension VoqalSDK.ListingsStyle : Swift.Hashable {}
 extension VoqalSDK.VoqalLogLevel : Swift.Hashable {}
 extension VoqalSDK.VoqalLogLevel : Swift.RawRepresentable {}
 extension VoqalSDK.VoqalSpanStatus : Swift.Equatable {}

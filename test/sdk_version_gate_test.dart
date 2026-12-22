@@ -69,29 +69,19 @@ void main() {
     expect(clearsFloor(header, features236Floor), isFalse);
   });
 
-  test(
-    'the pinned Android SDK makes the Android header clear the floor',
-    () {
-      final String header = wrapperHeader(
-        voqalFlutterVersion,
-        'android',
-        androidPin(),
-      );
+  test('the pinned Android SDK makes the Android header clear the floor', () {
+    final String header = wrapperHeader(
+      voqalFlutterVersion,
+      'android',
+      androidPin(),
+    );
 
-      expect(clearsFloor(header, features236Floor), isTrue);
-    },
-    skip:
-        'TODO(2.3.6): unskip once voqalAndroidSdkVersion points at the published 2.3.6',
-  );
+    expect(clearsFloor(header, features236Floor), isTrue);
+  });
 
-  test(
-    'the vendored iOS SDK makes the iOS header clear the floor',
-    () {
-      final String header = wrapperHeader(voqalFlutterVersion, 'ios', iosPin());
+  test('the vendored iOS SDK makes the iOS header clear the floor', () {
+    final String header = wrapperHeader(voqalFlutterVersion, 'ios', iosPin());
 
-      expect(clearsFloor(header, features236Floor), isTrue);
-    },
-    skip:
-        'TODO(2.3.6): unskip once tool/native_ios_pin.env records the published iOS 2.3.6',
-  );
+    expect(clearsFloor(header, features236Floor), isTrue);
+  });
 }
