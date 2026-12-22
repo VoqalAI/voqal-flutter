@@ -5,7 +5,7 @@ pushed or tagged yet.
 
 2.3.6 adds Editorial answer text, open-match cards and marketplace cards. All of it is
 drawn by the native SDKs, so this plugin only has to bundle native iOS and Android 2.3.6,
-report the right version, and pass through one new iOS setting (`allowedLinkSchemes`).
+report the right version, and pass through one new setting (`allowedLinkSchemes`) on both platforms.
 
 ## Why every number must be 2.3.6
 
@@ -35,10 +35,14 @@ binaries, which are still 2.3.5 here. Until they are 2.3.6 the header is
 - `CHANGELOG.md` 2.3.6 is final, checked against the native iOS and Android 2.3.6 release
   notes.
 - **New API: `VoqalConfig.allowedLinkSchemes`**, the pass-through for iOS 2.3.6's
-  `VoqalSDKConfiguration.allowedLinkSchemes`. Dart sends it as a sorted list, only when it
-  is not empty; the iOS bridge maps it; Android ignores it (the Android SDK has no
-  equivalent yet). Tests: `test/voqal_link_schemes_test.dart` (Dart) and
-  `ConfigurationMappingTests` in `example/ios/RunnerTests` (Swift).
+  `VoqalSDKConfiguration.allowedLinkSchemes` and Android 2.3.6's
+  `VoqalConfiguration.allowedLinkSchemes` (same name and rule). Dart sends it as a sorted
+  list, only when it is not empty; both bridges map it. Tests:
+  `test/voqal_link_schemes_test.dart` (Dart), `ConfigurationMappingTests` in
+  `example/ios/RunnerTests` (Swift) and `LinkSchemesBridgeTest` (Kotlin).
+  **The Android bridge on this branch does not compile against Android 2.3.5** (the
+  property is new in 2.3.6), so the `voqalAndroidSdkVersion` bump is required before any
+  Android build. It was tested against the local 2.3.6 scratch maven (see below).
   **The iOS bridge on this branch does not compile against the vendored 2.3.5
   xcframework** (the property is new in 2.3.6), so re-vendoring is required before any iOS
   build.
@@ -65,6 +69,30 @@ JDK 17):
 
 Not yet re-run on Flutter 3.35.7 (the customer floor); step 3 below does that.
 
+## Testing the Android bridge before 2.3.6 is published
+
+The bridge needs Android 2.3.6, which is only in the local scratch maven
+(`voqal-release-236/android/m2`). A Gradle init script points the plugin project there
+without touching the committed pin:
+
+```groovy
+// scratch-maven.init.gradle (not committed)
+def scratch = new File("/Users/yaseenahmed/Workspace/100 Million/voqal-release-236/android/m2").toURI()
+gradle.beforeProject { project ->
+    if (project.name != "voqal_flutter") return
+    project.repositories.maven { url = scratch }
+    project.configurations.configureEach {
+        resolutionStrategy.eachDependency { d ->
+            if (d.requested.group == "ai.voqal" && d.requested.name == "voqal-sdk") d.useVersion("2.3.6")
+        }
+    }
+}
+```
+
+`cd example/android && ./gradlew --init-script scratch-maven.init.gradle :voqal_flutter:testDebugUnitTest`
+gave 37 tests, 0 failures, with `ai.voqal:voqal-sdk:2.3.5 -> 2.3.6` (run on Flutter 3.44.4, not
+yet on the 3.35.7 floor). `flutter test` gave 181 passed, 2 skipped (the pin gates below).
+
 ## Remaining TODOs (all marked `TODO(2.3.6)`; `git grep -n "TODO(2.3.6)"`)
 
 They need the published artifacts, so they stay until publish:
@@ -87,7 +115,7 @@ Expected native artifacts (from the local release builds; confirm against what w
   stop and use the checksum in VoqalAI/voqal-ios 2.3.6 `Package.swift` instead.
 - **Android** `ai.voqal:voqal-sdk:2.3.6` from
   `https://raw.githubusercontent.com/VoqalAI/voqal-android-maven/main`. The local AAR's sha256
-  is `31a083ae3f257a8ac7d465fedad914340ca14951ac5e7d9d90938fca04eb22d3`. The Android kit rebuilds
+  is `2764ad761be34cf64f547d5c24a0470f5ca6af73843f714aa4293f41e07d6e9b`. The Android kit rebuilds
   at publish time, so match the published `voqal-sdk-2.3.6.aar.sha256` rather than this one.
 
 Run from the repo root, with JDK 17 and Flutter 3.35.7 (the customer floor; see the

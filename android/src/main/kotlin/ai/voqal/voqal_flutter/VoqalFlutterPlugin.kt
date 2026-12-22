@@ -214,6 +214,7 @@ class VoqalFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 ?: defaults.hostActionTimeoutSeconds,
             wrapper = (config["wrapperVersion"] as? String)?.let { VoqalWrapper(VoqalWrapper.FLUTTER, it) },
             userLocation = LocationBridge.location(config["userLocation"]),
+            allowedLinkSchemes = LinkSchemesBridge.schemes(config["allowedLinkSchemes"]),
         )
     }
 

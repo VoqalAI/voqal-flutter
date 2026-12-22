@@ -318,9 +318,9 @@ await voqal.setup(const VoqalConfig(
 ```
 
 Case does not matter. `javascript`, `data`, `file`, `vbscript`, `content` and
-`intent` never open, even if listed. **iOS only for now:** the Android SDK does not
-have this setting yet and ignores it (it opens any link except those schemes and
-`sms`, and only in apps that accept links from a browser).
+`intent` never open, even if listed; on Android `sms` never opens either. Both iOS
+and Android support this setting and apply the same rule. On Android, a link that
+is not your own app's opens only in apps that accept links from a browser.
 
 ## Security
 

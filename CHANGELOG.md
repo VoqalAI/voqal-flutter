@@ -16,9 +16,9 @@ later. Apps on 2.3.5 keep getting plain answers and the cards they already know.
 
 **Added**
 
-- `VoqalConfig.allowedLinkSchemes` (iOS): schemes a marketplace card may open besides
-  `https`, such as your app's own deep link. Empty by default, so only https links open.
-  The Android SDK has no such setting yet and ignores it.
+- `VoqalConfig.allowedLinkSchemes` (iOS and Android): schemes a marketplace card may
+  open besides `https`, such as your app's own deep link. Empty by default, so only https
+  links open; any other link does nothing and is logged.
 
 **Changed**
 
