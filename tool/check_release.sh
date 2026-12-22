@@ -4,12 +4,12 @@
 #   tool/check_release.sh <version>
 #
 # Env: ENGINE_DIR = a voqal-engine checkout whose client_version.py has the <version> gate
-#      (default: the engine-answer-format worktree).
+#      (default: the engine-release-236 worktree).
 # Exits non-zero at the first failed guard.
 set -euo pipefail
 
 readonly PLUGIN_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-readonly ENGINE_DIR="${ENGINE_DIR:-/Users/yaseenahmed/Workspace/100 Million/voqal-worktrees/engine-answer-format}"
+readonly ENGINE_DIR="${ENGINE_DIR:-/Users/yaseenahmed/Workspace/100 Million/voqal-worktrees/engine-release-236}"
 readonly S3_BASE="https://voqal-sdk-releases-eu.s3.eu-west-1.amazonaws.com"
 readonly MAVEN_BASE="https://raw.githubusercontent.com/VoqalAI/voqal-android-maven/main/ai/voqal/voqal-sdk"
 readonly DEVICE_BINARY="ios-arm64/VoqalSDK.framework/VoqalSDK"
