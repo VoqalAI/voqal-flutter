@@ -1,7 +1,5 @@
 ## 2.3.6
 
-<!-- TODO(2.3.6): check this list against the final native iOS and Android 2.3.6 release notes. -->
-
 Bundles native **iOS 2.3.6** + **Android 2.3.6**. A drop-in over 2.3.5: change `ref: 2.3.5`
 to `ref: 2.3.6`, run `flutter pub upgrade voqal_flutter` and rebuild. Nothing in the existing API
 changes. The SDK version header now reads `flutter-2.3.6/ios-2.3.6` or
@@ -15,6 +13,19 @@ assistant's tools return them. There is nothing to set up in your app.
 
 All three are drawn by the native SDKs, and the engine sends them only to apps on 2.3.6 or
 later. Apps on 2.3.5 keep getting plain answers and the cards they already know.
+
+**Added**
+
+- `VoqalConfig.allowedLinkSchemes` (iOS): schemes a marketplace card may open besides
+  `https`, such as your app's own deep link. Empty by default, so only https links open.
+  The Android SDK has no such setting yet and ignores it.
+
+**Changed**
+
+- Names that mix Latin letters and digits stay in order inside Arabic text.
+- Phone numbers in answers are tappable only when they plainly are phone numbers.
+- Confirming an open match never calls `Voqal.onBookingConfirmed`, even in host booking
+  mode: Voqal completes it.
 
 ## 2.3.5
 

@@ -177,6 +177,7 @@ class VoqalConfig {
     this.dismissOnAddFunds = true,
     this.hostActionTimeoutSeconds = defaultHostActionTimeoutSeconds,
     this.userLocation,
+    this.allowedLinkSchemes = const <String>{},
   }) : assert(
          hostActionTimeoutSeconds > 0,
          'VoqalConfig.hostActionTimeoutSeconds must be positive',
@@ -283,6 +284,15 @@ class VoqalConfig {
   /// at runtime untouched; `Voqal.clearUserLocation` is the explicit clear.
   final VoqalLocation? userLocation;
 
+  /// Link schemes a marketplace card may open besides `https`, such as your
+  /// app's own deep-link scheme (`{'padelfinder'}`). Case does not matter.
+  /// Empty (the default) opens only https links; a card link with any other
+  /// scheme is ignored and logged. `javascript`, `data`, `file`, `vbscript`,
+  /// `content` and `intent` are never opened, even if listed.
+  ///
+  /// iOS only for now: the Android SDK has no allowlist yet and ignores this.
+  final Set<String> allowedLinkSchemes;
+
   /// Serializes to a primitives-only map for the method channel.
   ///
   /// Omits null fields so the native bridges fall back to their own defaults.
@@ -306,5 +316,7 @@ class VoqalConfig {
     'dismissOnAddFunds': dismissOnAddFunds,
     'hostActionTimeoutSeconds': hostActionTimeoutSeconds,
     if (userLocation != null) 'userLocation': userLocation!.toMap(),
+    if (allowedLinkSchemes.isNotEmpty)
+      'allowedLinkSchemes': allowedLinkSchemes.toList()..sort(),
   };
 }

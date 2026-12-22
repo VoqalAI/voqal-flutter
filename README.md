@@ -305,6 +305,23 @@ voqal.onAddFundsTapped = (double? amount, String? currency) {
   then Voqal rejects the outcome your app reports, so the user would see an error
   even though your app made the booking.
 
+### Links on marketplace cards (v2.3.6)
+
+Marketplace cards can carry a link. By default only `https` links open. To let a
+card open your own app's deep links, list their schemes:
+
+```dart
+await voqal.setup(const VoqalConfig(
+  apiKey: 'pk_live_...',
+  allowedLinkSchemes: {'myapp'},     // myapp://... now opens too
+));
+```
+
+Case does not matter. `javascript`, `data`, `file`, `vbscript`, `content` and
+`intent` never open, even if listed. **iOS only for now:** the Android SDK does not
+have this setting yet and ignores it (it opens any link except those schemes and
+`sms`, and only in apps that accept links from a browser).
+
 ## Security
 
 This wrapper preserves the native SDK's security model and adds nothing:

@@ -126,3 +126,19 @@ final class ErrorReportTests: XCTestCase {
     XCTAssertNil(ErrorReport.arguments(for: BookingReply.Failure.hostError(code: "host_error")))
   }
 }
+
+/// The Dart config map reaching `VoqalSDKConfiguration`.
+final class ConfigurationMappingTests: XCTestCase {
+  func testAllowedLinkSchemesReachTheConfiguration() {
+    let configuration = VoqalFlutterPlugin.configuration(
+      from: ["apiKey": "pk", "allowedLinkSchemes": ["myapp", "padelfinder"]])
+
+    XCTAssertEqual(configuration.allowedLinkSchemes, ["myapp", "padelfinder"])
+  }
+
+  func testMissingAllowedLinkSchemesKeepTheHttpsOnlyDefault() {
+    let configuration = VoqalFlutterPlugin.configuration(from: ["apiKey": "pk"])
+
+    XCTAssertTrue(configuration.allowedLinkSchemes.isEmpty)
+  }
+}

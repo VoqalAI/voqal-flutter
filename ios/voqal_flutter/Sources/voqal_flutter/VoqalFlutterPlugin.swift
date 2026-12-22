@@ -144,7 +144,8 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
 
   // MARK: - Config mapping
 
-  private static func configuration(from config: [String: Any]) -> VoqalSDKConfiguration {
+  /// Maps the Dart config map onto the SDK configuration. Internal for tests.
+  static func configuration(from config: [String: Any]) -> VoqalSDKConfiguration {
     var configuration = VoqalSDKConfiguration(
       requestId: config["requestId"] as? String ?? "prod-flutter")
 
@@ -192,6 +193,9 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
     }
     applyBooking(from: config, to: &configuration)
     configuration.userLocation = LocationBridge.location(from: config["userLocation"])
+    if let schemes = config["allowedLinkSchemes"] as? [String] {
+      configuration.allowedLinkSchemes = Set(schemes)
+    }
     return configuration
   }
 
