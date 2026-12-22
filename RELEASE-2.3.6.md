@@ -108,9 +108,9 @@ They need the published artifacts, so they stay until publish:
 
 Expected native artifacts (from the local release builds; confirm against what was published):
 
-- **iOS** `VoqalSDK-2.3.6.zip`, 6,637,825 bytes, sha256 / SPM checksum
-  `142e8c88bfa1ec0f7433534710c32908f476ce0f1ef01d342abab9fc9e8037c0`, device binary sha256
-  `e8787b1010d9bda07157fd896a2a7dda1ec01156a05ae1f87f678b3af333880e`. This holds only if the
+- **iOS** `VoqalSDK-2.3.6.zip`, 6,637,657 bytes, sha256 / SPM checksum
+  `289ca4c6c20efe09cbe5f614942a479a368de45ea224bf101d75035a80c8d601`, device binary sha256
+  `75037619df983f80163797669791639f236929f64d45cbd2e4a30ea3310024fe`. This holds only if the
   published zip is byte-identical to the local build. If its checksum differs, it was rebuilt:
   stop and use the checksum in VoqalAI/voqal-ios 2.3.6 `Package.swift` instead.
 - **Android** `ai.voqal:voqal-sdk:2.3.6` from
@@ -130,7 +130,7 @@ MAVEN=https://raw.githubusercontent.com/VoqalAI/voqal-android-maven/main/ai/voqa
 # 1. Both natives are public and are the builds we expect.
 curl -sSf --max-time 120 -o /tmp/VoqalSDK-2.3.6.zip \
   https://voqal-sdk-releases-eu.s3.eu-west-1.amazonaws.com/VoqalSDK-2.3.6.zip
-shasum -a 256 /tmp/VoqalSDK-2.3.6.zip   # expect 142e8c88bfa1ec0f7433534710c32908f476ce0f1ef01d342abab9fc9e8037c0
+shasum -a 256 /tmp/VoqalSDK-2.3.6.zip   # expect 289ca4c6c20efe09cbe5f614942a479a368de45ea224bf101d75035a80c8d601
 curl -sSf --max-time 60 "$MAVEN/voqal-sdk-2.3.6.aar.sha256"              # note it for step 3
 curl -sSf --max-time 120 "$MAVEN/voqal-sdk-2.3.6.aar" | shasum -a 256   # must equal that
 

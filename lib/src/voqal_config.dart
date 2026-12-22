@@ -288,8 +288,8 @@ class VoqalConfig {
   /// app's own deep-link scheme (`{'padelfinder'}`). Case does not matter.
   /// Empty (the default) opens only https links; a card link with any other
   /// scheme is ignored and logged. `javascript`, `data`, `file`, `vbscript`,
-  /// `content` and `intent` are never opened, even if listed (on Android, `sms`
-  /// is never opened either). Works the same on iOS and Android.
+  /// `content`, `intent` and `sms` are never opened, even if listed. Works the
+  /// same on iOS and Android.
   final Set<String> allowedLinkSchemes;
 
   /// Serializes to a primitives-only map for the method channel.

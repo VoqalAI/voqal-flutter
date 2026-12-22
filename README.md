@@ -317,9 +317,9 @@ await voqal.setup(const VoqalConfig(
 ));
 ```
 
-Case does not matter. `javascript`, `data`, `file`, `vbscript`, `content` and
-`intent` never open, even if listed; on Android `sms` never opens either. Both iOS
-and Android support this setting and apply the same rule. On Android, a link that
+Case does not matter. `javascript`, `data`, `file`, `vbscript`, `content`,
+`intent` and `sms` never open, even if listed. Both iOS and Android support this
+setting and apply the same rule. On Android, a link that
 is not your own app's opens only in apps that accept links from a browser.
 
 ## Security
