@@ -167,6 +167,7 @@ public struct VoqalSDKConfiguration {
   public var bookingMode: VoqalSDK.VoqalBookingMode
   public var addFundsButtonTitle: VoqalSDK.VoqalLocalizedText
   public var dismissOnAddFunds: Swift.Bool
+  public var dismissOnOpenInApp: Swift.Bool
   public var hostActionTimeoutSeconds: Foundation.TimeInterval
   public var allowedLinkSchemes: Swift.Set<Swift.String>
 }
@@ -1010,6 +1011,12 @@ public protocol VoqalBookingHandler : AnyObject {
 }
 public protocol VoqalAddFundsHandler : AnyObject {
   @_Concurrency.MainActor func voqalDidTapAddFunds(amount: Swift.Double?, currency: Swift.String?)
+}
+public protocol VoqalListingHandler : AnyObject {
+  @_Concurrency.MainActor func voqalDidTapListing(id: Swift.String)
+}
+public protocol VoqalOpenMatchHandler : AnyObject {
+  @_Concurrency.MainActor func voqalDidTapOpenMatch(id: Swift.String)
 }
 public enum VoqalPhase : Swift.Equatable {
   case idle
