@@ -178,6 +178,7 @@ class VoqalConfig {
     this.hostActionTimeoutSeconds = defaultHostActionTimeoutSeconds,
     this.userLocation,
     this.allowedLinkSchemes = const <String>{},
+    this.dismissOnOpenInApp = true,
   }) : assert(
          hostActionTimeoutSeconds > 0,
          'VoqalConfig.hostActionTimeoutSeconds must be positive',
@@ -292,6 +293,11 @@ class VoqalConfig {
   /// same on iOS and Android.
   final Set<String> allowedLinkSchemes;
 
+  /// Whether the assistant closes before an open-in-app tap reaches your app
+  /// (default true): `Voqal.onListingTapped` or `Voqal.onOpenMatchTapped`. The
+  /// same as [dismissOnAddFunds], so the screen you open there stays in front.
+  final bool dismissOnOpenInApp;
+
   /// Serializes to a primitives-only map for the method channel.
   ///
   /// Omits null fields so the native bridges fall back to their own defaults.
@@ -317,5 +323,6 @@ class VoqalConfig {
     if (userLocation != null) 'userLocation': userLocation!.toMap(),
     if (allowedLinkSchemes.isNotEmpty)
       'allowedLinkSchemes': allowedLinkSchemes.toList()..sort(),
+    'dismissOnOpenInApp': dismissOnOpenInApp,
   };
 }

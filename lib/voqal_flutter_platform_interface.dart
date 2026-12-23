@@ -50,6 +50,16 @@ abstract class VoqalFlutterPlatform extends PlatformInterface {
   /// when known. Stored process-globally like [onActionButtonTapped].
   void Function(double? amount, String? currency)? onAddFundsTapped;
 
+  /// Invoked with a listing's id when the user taps a marketplace listing.
+  /// Native opts in to listing taps only while this is set, at each `present`.
+  /// Stored process-globally like [onActionButtonTapped].
+  void Function(String listingId)? onListingTapped;
+
+  /// Invoked with a match's id when the user taps "Open in app" under a joined
+  /// or created open match. Native shows that button only while this is set, at
+  /// each `present`. Stored process-globally like [onActionButtonTapped].
+  void Function(String matchId)? onOpenMatchTapped;
+
   /// Invoked for SDK errors, failed outcome reports, and booking-handler throws.
   /// Stored process-globally like [onActionButtonTapped].
   void Function(VoqalError error)? onError;

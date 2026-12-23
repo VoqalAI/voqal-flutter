@@ -51,14 +51,52 @@ void main() {
     expect(args['metadata'], '{"user_id":"1"}');
   });
 
-  test('prewarm and present invoke their methods with no arguments', () async {
+  test('prewarm and present invoke their methods', () async {
     await platform.prewarm();
     await platform.present();
     expect(log.map((MethodCall c) => c.method).toList(), <String>[
       'prewarm',
       'present',
     ]);
-    expect(log.every((MethodCall c) => c.arguments == null), isTrue);
+    expect(callNamed('prewarm').arguments, isNull);
+  });
+
+  group('open-in-app handlers at present', () {
+    tearDown(() {
+      platform.onListingTapped = null;
+      platform.onOpenMatchTapped = null;
+    });
+
+    test('with no handlers present tells native to adopt neither', () async {
+      await platform.present();
+
+      expect(argsOf(callNamed('present')), <String, Object?>{
+        'hasListingHandler': false,
+        'hasOpenMatchHandler': false,
+      });
+    });
+
+    test('a listing handler alone is reported as such', () async {
+      platform.onListingTapped = (String id) {};
+
+      await platform.present();
+
+      expect(argsOf(callNamed('present')), <String, Object?>{
+        'hasListingHandler': true,
+        'hasOpenMatchHandler': false,
+      });
+    });
+
+    test('an open-match handler alone is reported as such', () async {
+      platform.onOpenMatchTapped = (String id) {};
+
+      await platform.present();
+
+      expect(argsOf(callNamed('present')), <String, Object?>{
+        'hasListingHandler': false,
+        'hasOpenMatchHandler': true,
+      });
+    });
   });
 
   test('no forwarded-header provider issues no setForwardedHeaders call', () async {

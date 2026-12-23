@@ -23,7 +23,7 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
   /// Used on the main thread only. Single-engine assumption (matches the static `coordinator`
   /// and `VoqalSDKManager.shared`): in a multi-engine/add-to-app host the last-registered
   /// engine's channel wins. Not a concern for a standard single-FlutterEngine app.
-  private static var channel: FlutterMethodChannel?
+  static var channel: FlutterMethodChannel?
 
   /// Latest credentials pushed from Dart. The SDK delegate may read these off
   /// the main thread, so access is lock-guarded for cross-thread visibility.
@@ -79,7 +79,7 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
   }
 
   /// Retained delegate — prewarm's background work needs it alive.
-  private static let coordinator = Coordinator()
+  static let coordinator = Coordinator()
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
@@ -124,10 +124,12 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
       }
 
     case "present":
+      let handlers = OpenInAppHandlers(arguments: call.arguments)
       DispatchQueue.main.async {
+        let delegate = Self.presentingCoordinator(for: handlers)
         VoqalSDKManager.shared.presentChat(
-          from: Self.coordinator.getViewController(),
-          delegate: Self.coordinator,
+          from: delegate.getViewController(),
+          delegate: delegate,
           animated: true)
         result(nil)
       }
@@ -218,6 +220,9 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
     if let dismiss = config["dismissOnAddFunds"] as? Bool {
       configuration.dismissOnAddFunds = dismiss
     }
+    if let dismiss = config["dismissOnOpenInApp"] as? Bool {
+      configuration.dismissOnOpenInApp = dismiss
+    }
     if let timeout = (config["hostActionTimeoutSeconds"] as? NSNumber)?.doubleValue, timeout > 0 {
       configuration.hostActionTimeoutSeconds = timeout
     }
@@ -267,7 +272,8 @@ public class VoqalFlutterPlugin: NSObject, FlutterPlugin {
 
   /// Serves the pushed credentials synchronously and resolves the on-screen
   /// view controller. Logs errors only — never the token.
-  final class Coordinator: NSObject, VocalButtonDelegate, VoqalBookingHandler, VoqalAddFundsHandler {
+  /// Not final: the open-in-app subclasses below add the handlers Dart set.
+  class Coordinator: NSObject, VocalButtonDelegate, VoqalBookingHandler, VoqalAddFundsHandler {
     func getToken() -> String { VoqalFlutterPlugin.currentToken() }
     func getMetaData() -> String? { VoqalFlutterPlugin.currentMetadata() }
     func getViewController() -> UIViewController {

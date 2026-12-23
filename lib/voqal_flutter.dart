@@ -118,6 +118,37 @@ class Voqal {
   void Function(double? amount, String? currency)? get onAddFundsTapped =>
       _platform.onAddFundsTapped;
 
+  /// Called with a listing's id when the user taps a marketplace listing (2.3.7):
+  /// a search result, one of the user's own listings, or the details card and
+  /// its "Open" button. Open the listing in your app here, since contacting a
+  /// seller happens there. While this is null, listing taps behave as before
+  /// (the assistant shows the listing's details). With
+  /// [VoqalConfig.dismissOnOpenInApp] (the default) the assistant has already
+  /// closed. Read at each [present], so set it before presenting.
+  ///
+  /// Stored process-globally like [onActionButtonTapped].
+  set onListingTapped(void Function(String listingId)? handler) =>
+      _platform.onListingTapped = handler;
+
+  /// The current listing tap handler, if any.
+  void Function(String listingId)? get onListingTapped =>
+      _platform.onListingTapped;
+
+  /// Called with a match's id when the user taps "Open in app" under the
+  /// receipt of a joined or created open match (2.3.7). The button is shown
+  /// only while this is set and the receipt names a match. With
+  /// [VoqalConfig.dismissOnOpenInApp] (the default) the assistant has already
+  /// closed. Read at each [present], so set it before presenting. For a newly
+  /// created match the id is currently the booking id that created it.
+  ///
+  /// Stored process-globally like [onActionButtonTapped].
+  set onOpenMatchTapped(void Function(String matchId)? handler) =>
+      _platform.onOpenMatchTapped = handler;
+
+  /// The current open-match tap handler, if any.
+  void Function(String matchId)? get onOpenMatchTapped =>
+      _platform.onOpenMatchTapped;
+
   /// Called when the SDK reports an error (2.2.0). See [VoqalErrorType]:
   ///
   /// * [VoqalErrorType.outcomeReport]: your booking result could not be

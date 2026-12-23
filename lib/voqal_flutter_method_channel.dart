@@ -48,6 +48,12 @@ class MethodChannelVoqalFlutter extends VoqalFlutterPlatform {
       case 'onAddFundsTapped':
         _tapAddFunds(call.arguments);
         return null;
+      case 'onListingTapped':
+        _tapOpenInApp(call.arguments, onListingTapped);
+        return null;
+      case 'onOpenMatchTapped':
+        _tapOpenInApp(call.arguments, onOpenMatchTapped);
+        return null;
       case 'onError':
         final Object? arguments = call.arguments;
         if (arguments is Map) _emitError(VoqalError.fromMap(arguments));
@@ -131,6 +137,22 @@ class MethodChannelVoqalFlutter extends VoqalFlutterPlatform {
     );
   }
 
+  /// Hands [handler] the `id` native sent. A missing or blank id is dropped:
+  /// native never sends one, and the host could only open nothing with it.
+  void _tapOpenInApp(Object? arguments, void Function(String id)? handler) {
+    final Object? id = arguments is Map ? arguments['id'] : null;
+    if (handler == null || id is! String || id.trim().isEmpty) return;
+    handler(id);
+  }
+
+  /// Which open-in-app handlers Dart has set, sent with each `present` so the
+  /// native delegate adopts only those. Unset keeps the native behaviour as is.
+  @visibleForTesting
+  Map<String, Object?> get openInAppHandlers => <String, Object?>{
+    'hasListingHandler': onListingTapped != null,
+    'hasOpenMatchHandler': onOpenMatchTapped != null,
+  };
+
   @override
   Future<void> setup(Map<String, Object?> config) async {
     ensureHandlerRegistered();
@@ -174,7 +196,7 @@ class MethodChannelVoqalFlutter extends VoqalFlutterPlatform {
   Future<void> present() async {
     ensureHandlerRegistered();
     await _syncForwardedHeaders();
-    await methodChannel.invokeMethod<void>('present');
+    await methodChannel.invokeMethod<void>('present', openInAppHandlers);
   }
 
   /// Reads the live [forwardedHeaders] provider, filters its output (names

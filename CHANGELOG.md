@@ -1,3 +1,27 @@
+## 2.3.7
+
+Bundles native **iOS 2.3.7** + **Android 2.3.7**. A drop-in over 2.3.6: change `ref: 2.3.6`
+to `ref: 2.3.7`, run `flutter pub upgrade voqal_flutter` and rebuild. Nothing changes until you
+set one of the new handlers. The SDK version header now reads `flutter-2.3.7/ios-2.3.7` or
+`flutter-2.3.7/android-2.3.7`.
+
+**Open listings and matches in your app.** Contacting a seller or managing a match happens in
+your app, so the assistant can now hand the user over to it.
+
+**Added**
+
+- `Voqal.onListingTapped` (iOS and Android): called with the listing id when the user taps a
+  marketplace listing: a search result, one of their own listings, or the details card and its
+  "Open" button. While it is null, listings behave exactly as in 2.3.6.
+- `Voqal.onOpenMatchTapped` (iOS and Android): adds an "Open in app" button (English and
+  Arabic) under the receipt of a joined or created open match, and is called with the match id
+  when it is tapped. The button shows only while the handler is set and the receipt names a
+  match. For a newly created match the id is currently the booking id that created it.
+- `VoqalConfig.dismissOnOpenInApp` (default `true`): the assistant closes before either handler
+  runs, like `dismissOnAddFunds`.
+
+Both handlers are read each time the assistant opens, so set them before `present()`.
+
 ## 2.3.6
 
 Bundles native **iOS 2.3.6** + **Android 2.3.6**. A drop-in over 2.3.5: change `ref: 2.3.5`

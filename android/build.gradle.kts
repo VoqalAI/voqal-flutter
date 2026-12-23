@@ -89,7 +89,7 @@ tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).conf
 // The native Android SDK this plugin bundles, from voqal-android-maven. Keep it equal to the iOS
 // VoqalSDK vendored under ios/Frameworks: the engine turns a feature on only when EVERY version in
 // `X-Voqal-SDK-Version` (flutter-<plugin>/android-<this>) clears its floor.
-val voqalAndroidSdkVersion = "2.3.6"
+val voqalAndroidSdkVersion = "2.3.7"
 
 dependencies {
     implementation("ai.voqal:voqal-sdk:$voqalAndroidSdkVersion")

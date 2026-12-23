@@ -157,12 +157,19 @@ class VoqalFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                         "present requires a foreground ComponentActivity (FlutterActivity)",
                         null,
                     )
-                VoqalSDK.present(host, delegate)
+                val handlers = OpenInAppBridge.Handlers.from(call.arguments)
+                VoqalSDK.present(host, OpenInAppBridge.delegateFor(delegate, handlers, ::notifyOpenInApp))
                 result.success(null)
             }
 
             else -> result.notImplemented()
         }
+    }
+
+    /** Forwards an open-in-app tap to Dart on the main thread, like the Add-funds tap. */
+    private fun notifyOpenInApp(method: String, id: String) {
+        val arguments = OpenInAppBridge.tapArguments(id)
+        mainHandler.post { channel.invokeMethod(method, arguments) }
     }
 
     /**
@@ -210,6 +217,7 @@ class VoqalFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             addFundsButtonTitle = BookingBridge.localizedText(config["addFundsButtonTitle"])
                 ?: defaults.addFundsButtonTitle,
             dismissOnAddFunds = config["dismissOnAddFunds"] as? Boolean ?: defaults.dismissOnAddFunds,
+            dismissOnOpenInApp = config["dismissOnOpenInApp"] as? Boolean ?: defaults.dismissOnOpenInApp,
             hostActionTimeoutSeconds = BookingBridge.timeoutSeconds(config["hostActionTimeoutSeconds"])
                 ?: defaults.hostActionTimeoutSeconds,
             wrapper = (config["wrapperVersion"] as? String)?.let { VoqalWrapper(VoqalWrapper.FLUTTER, it) },
